@@ -1,0 +1,53 @@
+---
+title: Learning
+description: Learn AI from landmark research papers with videos, original readings, hands-on experiments, and concept summaries.
+nav:
+  order: 4.5
+  tooltip: Learn AI through landmark research papers
+---
+<div class="learning">
+  <div class="learn-hero">
+    <p class="learn-eyebrow">Bukhari Lab · Open learning</p>
+    <h1>Learn AI from the papers<br class="learn-desktop"> that shaped it.</h1>
+    <p>Build your understanding of machine learning and deep learning, one landmark paper at a time. Watch an explanation, read the original work, experiment with the ideas, and revisit the key concepts.</p>
+  </div>
+  <div class="learn-path" aria-label="Learning approach">
+    <div><span class="learn-step-icon">▶</span><strong>Watch</strong><span>See the ideas in action.</span></div>
+    <div><span class="learn-step-icon">▤</span><strong>Read</strong><span>Explore the original research.</span></div>
+    <div><span class="learn-step-icon">↗</span><strong>Try</strong><span>Learn by changing parameters.</span></div>
+    <div><span class="learn-step-icon">✓</span><strong>Concept summary</strong><span>Review and test your knowledge.</span></div>
+  </div>
+  <div class="learn-section-heading">
+    <div><p class="learn-eyebrow">Start here</p><h2>Learning pathway</h2></div>
+    <span class="learn-muted">{{ site.data.learning_modules.size }} available {% if site.data.learning_modules.size == 1 %}lesson{% else %}lessons{% endif %}</span>
+  </div>
+  <div class="learn-module-list">
+    {% for module in site.data.learning_modules %}
+    <article class="learn-module-card">
+      <a class="learn-module-image" href="{{ module.url | relative_url }}" aria-label="Open {{ module.title | escape }}">
+        <img src="{{ module.thumbnail | relative_url }}" alt="Video thumbnail for {{ module.title | escape }}" width="900" height="506" loading="lazy">
+      </a>
+      <div class="learn-module-copy">
+        <p class="learn-eyebrow">Paper {{ module.number }} · {{ module.topic }}</p>
+        <h3><a href="{{ module.url | relative_url }}">{{ module.title }}</a></h3>
+        <p class="learn-muted">{{ module.author }} · {{ module.venue }} · {{ module.year }}</p>
+        <p>{{ module.description }}</p>
+        <div class="learn-actions">
+          <a class="learn-button learn-primary" href="{{ module.url | relative_url }}">Start learning <span aria-hidden="true">→</span></a>
+          <div class="learn-share" data-share-url="{{ module.url | absolute_url }}" data-share-title="{{ module.title | escape }} — Bukhari Lab">
+            <button type="button" class="learn-button learn-secondary" data-share-toggle aria-expanded="false">Share <span aria-hidden="true">↗</span></button>
+            <div class="learn-share-menu" hidden>
+              <button type="button" data-copy-link>Copy lesson link</button>
+              <a data-share-network="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url={{ module.url | absolute_url | url_encode }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a data-share-network="x" href="https://twitter.com/intent/tweet?url={{ module.url | absolute_url | url_encode }}" target="_blank" rel="noopener noreferrer">X</a>
+              <button type="button" data-share-network="email">Email</button>
+            </div><span class="learn-sr-only" aria-live="polite" data-share-status></span>
+          </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="learn-note">This pathway is growing. Lessons supplement the original research; start with foundations before moving to more advanced papers.</p>
+  <p><a href="https://www.youtube.com/playlist?list=PLVWc20gXqNhA" target="_blank" rel="noopener noreferrer">Explore the full video playlist on YouTube ↗</a></p>
+</div>

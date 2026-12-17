@@ -1,0 +1,13 @@
+- id: machine-learning-foundations
+  number: "01"
+  title: A Few Useful Things to Know About Machine Learning
+  author: Pedro Domingos
+  year: 2012
+  venue: Communications of the ACM
+  topic: Machine learning foundations
+  description: Twelve enduring lessons about how models learn, generalize, and fail—and how to build better ones.
+  url: /learning/machine-learning-foundations/
+  thumbnail: /learning/images/paper-01.jpg
+  paper_url: https://homes.cs.washington.edu/~pedrod/papers/cacm12o.pdf
+  doi_url: https://doi.org/10.1145/2347736.2347755
+  video_id: "-Q8a8vJQQzY"

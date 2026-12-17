@@ -1,0 +1,187 @@
+---
+title: A Few Useful Things to Know About Machine Learning
+image: /learning/images/paper-01.jpg
+description: Learn Pedro Domingos's foundational machine learning paper with an explainer, original reading, interactive experiments, and a concept review.
+---
+{% assign module = site.data.learning_modules | where: "id", "machine-learning-foundations" | first %}
+<div class="learning learn-lesson">
+  <a class="learn-back" href="{{ '/learning/' | relative_url }}">← Learning pathway</a>
+  <div class="learn-lesson-header">
+    <div>
+      <p class="learn-eyebrow">Paper {{ module.number }} · {{ module.topic }}</p>
+      <h1>{{ module.title }}</h1>
+      <p class="learn-byline">{{ module.author }} · {{ module.venue }} · {{ module.year }}</p>
+      <p class="learn-lead">Why can a model fit its training data beautifully and still fail in the real world? Explore twelve practical lessons about learning, generalization, and reasoning from data.</p>
+    </div>
+    <div class="learn-share" data-share-url="{{ module.url | absolute_url }}" data-share-title="{{ module.title | escape }} — Bukhari Lab">
+      <button type="button" class="learn-button learn-secondary" data-share-toggle aria-expanded="false">Share paper <span aria-hidden="true">↗</span></button>
+      <div class="learn-share-menu" hidden>
+        <button type="button" data-copy-link>Copy lesson link</button>
+        <a data-share-network="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url={{ module.url | absolute_url | url_encode }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a data-share-network="x" href="https://twitter.com/intent/tweet?url={{ module.url | absolute_url | url_encode }}" target="_blank" rel="noopener noreferrer">X</a>
+        <button type="button" data-share-network="email">Email</button>
+      </div><span class="learn-sr-only" aria-live="polite" data-share-status></span>
+    </div>
+  </div>
+  <nav class="learn-tabs" aria-label="Lesson sections" data-learn-tabs>
+    <a id="tab-watch" href="#watch"><span aria-hidden="true">▶</span> Watch</a>
+    <a id="tab-read" href="#read"><span aria-hidden="true">▤</span> Read</a>
+    <a id="tab-try" href="#try"><span aria-hidden="true">↗</span> Try</a>
+    <a id="tab-summary" href="#summary"><span aria-hidden="true">✓</span> Concept summary</a>
+  </nav>
+  <div id="watch" class="learn-panel" data-learn-panel aria-labelledby="tab-watch">
+    <div class="learn-watch-grid">
+      <div>
+        <h2>Watch the paper explained</h2>
+        <p>Start with the big picture. Then use the experiments to make the principles concrete.</p>
+        <div class="learn-video"><button type="button" class="learn-video-cover" data-video-play data-video-id="{{ module.video_id }}" aria-label="Play A Few Useful Things to Know About Machine Learning"><img src="{{ module.thumbnail | relative_url }}" alt="" width="900" height="506"><span class="learn-play-icon" aria-hidden="true">▶</span></button></div>
+        <p><a href="https://youtu.be/{{ module.video_id }}" target="_blank" rel="noopener noreferrer">Watch directly on YouTube ↗</a></p>
+      </div>
+      <aside class="learn-callout">
+        <h3>As you watch, ask yourself</h3>
+        <ol>
+          <li>What makes a model useful on unseen data?</li>
+          <li>How can the choice of features change what a model learns?</li>
+          <li>Why can additional data, or combining models, sometimes help?</li>
+          <li>Can a good prediction establish cause and effect?</li>
+        </ol>
+        <a class="learn-button learn-primary" href="#read" data-learn-jump>Read the original paper →</a>
+      </aside>
+    </div>
+  </div>
+  <div id="read" class="learn-panel" data-learn-panel aria-labelledby="tab-read">
+    <h2>Read the original research</h2>
+    <div class="learn-reading-card">
+      <div><p class="learn-eyebrow">Original paper · 2012</p><h3>{{ module.title }}</h3><p>{{ module.author }}. <em>Communications of the ACM</em>, 55(10), 78–87.</p><p>DOI: 10.1145/2347736.2347755</p></div>
+      <div class="learn-actions"><a class="learn-button learn-primary" href="{{ module.paper_url }}" target="_blank" rel="noopener noreferrer">Open / download PDF ↗</a><a class="learn-button learn-secondary" href="{{ module.doi_url }}" target="_blank" rel="noopener noreferrer">Publisher page ↗</a></div>
+    </div>
+    <h3>What to look for while reading</h3>
+    <div class="learn-reading-steps">
+      <div><strong>First pass</strong><p>Identify the main argument in each of the twelve lessons. Don't worry about memorizing every term.</p></div>
+      <div><strong>Second pass</strong><p>Connect generalization, the quality of a representation, evaluation, and how a learning algorithm searches for a solution.</p></div>
+      <div><strong>Reflect</strong><p>Choose a dataset you know. Which lessons would affect how you design and evaluate a model for it?</p></div>
+    </div>
+    <p class="learn-note">The linked PDF is hosted by the author. The explanations and simplified examples here are educational companions, not a replacement for the source.</p>
+    <a class="learn-button learn-primary" href="#try" data-learn-jump>Put the ideas into practice →</a>
+  </div>
+  <div id="try" class="learn-panel" data-learn-panel aria-labelledby="tab-try">
+    <h2>Interactive experiments</h2>
+    <p>Change a setting, observe what happens, and explain why. The synthetic examples below are intentionally small so you can understand the mechanisms yourself.</p>
+    <noscript><p class="learn-note">Enable JavaScript to run the experiments and knowledge check.</p></noscript>
+    <div class="learn-experiments">
+      <article class="learn-lab" data-lab="fit">
+        <div class="learn-lab-heading"><div><p class="learn-eyebrow">Generalization &amp; overfitting</p><h3>1. Can a perfect fit be a bad model?</h3></div><button type="button" class="learn-reset" data-reset>Reset</button></div>
+        <p>A noisy dataset is sampled from a smooth relationship. Adjust model complexity and sample size. The model is fitted only on the training points.</p>
+        <div class="learn-lab-layout">
+          <div class="learn-controls">
+            <label for="fit-degree">Polynomial degree <output id="fit-degree-value">3</output></label><input id="fit-degree" type="range" min="1" max="8" value="3">
+            <label for="fit-count">Training examples <output id="fit-count-value">10</output></label><input id="fit-count" type="range" min="6" max="35" value="10">
+            <div class="learn-metrics"><div><span>Training MSE</span><strong data-train-mse>—</strong></div><div><span>Test MSE</span><strong data-test-mse>—</strong></div></div>
+            <p data-fit-insight aria-live="polite"></p>
+          </div>
+          <div class="learn-plot"><div data-fit-plot></div><div class="learn-legend"><span><i class="learn-dot training"></i> Training data</span><span><i class="learn-dot test"></i> Test data</span><span><i class="learn-line model"></i> Learned model</span><span><i class="learn-line truth"></i> True trend</span></div></div>
+        </div>
+        <p class="learn-challenge"><strong>Try:</strong> With 6 examples, increase degree to 8. Then add examples. Compare test error, not just training error. A complex model can fit noise; test results vary with the sample.</p>
+      </article>
+      <article class="learn-lab" data-lab="features">
+        <div class="learn-lab-heading"><div><p class="learn-eyebrow">Representation &amp; feature engineering</p><h3>2. Change the representation, change the problem.</h3></div><button type="button" class="learn-reset" data-reset>Reset</button></div>
+        <p>Consider four examples with features x₁ and x₂, each equal to −1 or +1. The class is positive if their signs differ (XOR).</p>
+        <div class="learn-lab-layout">
+          <div class="learn-controls">
+            <fieldset><legend>Choose representation</legend><label><input type="radio" name="feature-view" value="raw" checked> Original features (x₁, x₂)</label><label><input type="radio" name="feature-view" value="engineered"> Engineered feature (x₁ × x₂)</label></fieldset>
+            <p data-feature-insight aria-live="polite"></p>
+          </div>
+          <div class="learn-plot"><div data-feature-plot></div><div class="learn-legend"><span><i class="learn-dot training"></i> Positive class</span><span><i class="learn-dot test"></i> Negative class</span></div></div>
+        </div>
+        <p class="learn-challenge"><strong>Try:</strong> Switch representations. Why does the product feature allow a simple threshold at zero to separate the two classes? Deep learning also learns useful representations, rather than requiring every feature to be engineered manually.</p>
+      </article>
+      <article class="learn-lab" data-lab="dimensions">
+        <div class="learn-lab-heading"><div><p class="learn-eyebrow">Curse of dimensionality</p><h3>3. Why do high-dimensional spaces feel so empty?</h3></div><button type="button" class="learn-reset" data-reset>Reset</button></div>
+        <p>Imagine dividing each feature axis into four equal bins. Each additional feature multiplies the number of possible grid cells by four.</p>
+        <div class="learn-lab-layout">
+          <div class="learn-controls">
+            <label for="dimension-count">Number of features <output id="dimension-count-value">4</output></label><input id="dimension-count" type="range" min="1" max="12" value="4">
+            <label for="dimension-samples">Data points <output id="dimension-samples-value">100</output></label><input id="dimension-samples" type="range" min="100" max="10000" step="100" value="100">
+            <div class="learn-metrics"><div><span>Possible cells</span><strong data-cell-count>—</strong></div><div><span>Cells covered, at most</span><strong data-cell-coverage>—</strong></div></div>
+            <p data-dimension-insight aria-live="polite"></p>
+          </div>
+          <div class="learn-plot"><div data-dimension-plot></div><p class="learn-caption">Conceptual grid: 1D, 2D, 3D. Chart uses a logarithmic count axis for higher dimensions.</p></div>
+        </div>
+        <p class="learn-challenge"><strong>Try:</strong> Keep 100 samples and raise dimensions to 12. With four bins per axis, what happens to coverage? Real samples may occupy even fewer cells.</p>
+      </article>
+      <article class="learn-lab" data-lab="ensemble">
+        <div class="learn-lab-heading"><div><p class="learn-eyebrow">Model ensembles</p><h3>4. Can several imperfect models do better together?</h3></div><button type="button" class="learn-reset" data-reset>Reset</button></div>
+        <p>Imagine multiple binary classifiers with the same accuracy and statistically independent errors. Their majority vote is correct when more than half are correct.</p>
+        <div class="learn-lab-layout">
+          <div class="learn-controls">
+            <label for="ensemble-count">Number of voters <output id="ensemble-count-value">5</output></label><input id="ensemble-count" type="range" min="1" max="15" step="2" value="5">
+            <label for="ensemble-accuracy">Single-model accuracy <output id="ensemble-accuracy-value">65%</output></label><input id="ensemble-accuracy" type="range" min="30" max="95" step="1" value="65">
+            <div class="learn-metrics"><div><span>Single model</span><strong data-single-accuracy>—</strong></div><div><span>Majority vote</span><strong data-vote-accuracy>—</strong></div></div>
+            <p data-ensemble-insight aria-live="polite"></p>
+          </div>
+          <div class="learn-plot"><div data-ensemble-plot></div><p class="learn-caption">Calculated probability, not accuracy measured on real data.</p></div>
+        </div>
+        <p class="learn-challenge"><strong>Try:</strong> Increase the voter count with 65% accuracy; then try 40%. What changes? Real models often make correlated errors, which can limit the gain from an ensemble.</p>
+      </article>
+      <article class="learn-lab" data-lab="objective">
+        <div class="learn-lab-heading"><div><p class="learn-eyebrow">Evaluation &amp; optimization</p><h3>5. Follow the loss downhill.</h3></div><button type="button" class="learn-reset" data-reset>Reset</button></div>
+        <p>Model: ŷ = wx. Training pairs are (1, 2), (2, 4), and (3, 6). The objective is the mean squared prediction error. Move the weight manually or let gradient descent update it.</p>
+        <div class="learn-lab-layout">
+          <div class="learn-controls">
+            <label for="objective-weight">Weight w <output id="objective-weight-value">0.00</output></label><input id="objective-weight" type="range" min="-2" max="6" step="0.01" value="0">
+            <label for="objective-rate">Learning rate <output id="objective-rate-value">0.10</output></label><input id="objective-rate" type="range" min="0.01" max="0.25" step="0.01" value="0.10">
+            <button type="button" class="learn-button learn-primary" data-gradient-step>Take one gradient step →</button>
+            <div class="learn-metrics"><div><span>Loss</span><strong data-objective-loss>—</strong></div><div><span>Gradient</span><strong data-objective-gradient>—</strong></div></div>
+            <p data-objective-insight aria-live="polite"></p>
+          </div>
+          <div class="learn-plot"><div data-objective-plot></div><p class="learn-caption">MSE = (14/3)(w − 2)². Gradient = (28/3)(w − 2).</p></div>
+        </div>
+        <p class="learn-challenge"><strong>Try:</strong> Press the step button repeatedly at learning rate 0.10. Then reset and use 0.25. Why might steps overshoot? This is a full-batch teaching example; stochastic gradient methods estimate the gradient from subsets of examples.</p>
+      </article>
+      <article class="learn-lab" data-lab="causality">
+        <div class="learn-lab-heading"><div><p class="learn-eyebrow">Correlation &amp; causation</p><h3>6. What happens when we ignore a hidden variable?</h3></div><button type="button" class="learn-reset" data-reset>Reset</button></div>
+        <p>In this fictional observational dataset, people with greater baseline severity receive a treatment more often. Compare improvement rates across all patients, and within severity groups.</p>
+        <div class="learn-lab-layout">
+          <div class="learn-controls">
+            <fieldset><legend>Compare outcomes</legend><label><input type="radio" name="causal-view" value="all" checked> All patients combined</label><label><input type="radio" name="causal-view" value="groups"> By baseline severity</label></fieldset>
+            <p data-causal-insight aria-live="polite"></p>
+          </div>
+          <div class="learn-plot"><div data-causal-plot></div><div class="learn-legend"><span><i class="learn-dot training"></i> Treatment</span><span><i class="learn-dot test"></i> No treatment</span></div><div data-causal-table></div></div>
+        </div>
+        <p class="learn-challenge"><strong>Try:</strong> Switch to severity groups. The aggregate comparison reverses. This is an example of Simpson's paradox; stratification alone does not prove causality, and the numbers are illustrative only.</p>
+      </article>
+    </div>
+    <a class="learn-button learn-primary" href="#summary" data-learn-jump>Review the twelve lessons →</a>
+  </div>
+  <div id="summary" class="learn-panel" data-learn-panel aria-labelledby="tab-summary">
+    <h2>Twelve enduring lessons</h2>
+    <p>A compact review of the ideas in Domingos's paper, paraphrased for learners. These principles are context-dependent, not universal rules.</p>
+    <div class="learn-concepts">
+      <article><span>01</span><div><h3>Three parts of learning</h3><p>A representation defines which models are possible; an evaluation criterion measures their quality; an optimization algorithm searches for good parameters or models.</p></div></article>
+      <article><span>02</span><div><h3>Generalization is the goal</h3><p>Good predictions on new examples matter more than memorizing training examples. Keep independent test data for final evaluation.</p></div></article>
+      <article><span>03</span><div><h3>Data needs assumptions</h3><p>Many hypotheses can explain the same observations. Inductive biases, domain knowledge, and constraints help identify useful patterns.</p></div></article>
+      <article><span>04</span><div><h3>Overfitting takes many forms</h3><p>Sensitivity to noise, repeatedly tuning on a validation set, or selecting features using test data can all produce misleading results.</p></div></article>
+      <article><span>05</span><div><h3>High dimensions change intuition</h3><p>Space grows exponentially with dimensions; distances and neighborhood density can behave unexpectedly. Relevant structure matters.</p></div></article>
+      <article><span>06</span><div><h3>Read guarantees carefully</h3><p>Theoretical bounds depend on assumptions and may be loose. Check whether those assumptions match your real learning problem.</p></div></article>
+      <article><span>07</span><div><h3>Represent the right information</h3><p>Thoughtful features can make difficult patterns easier to learn. Modern neural networks can also learn features from data.</p></div></article>
+      <article><span>08</span><div><h3>Data quality and quantity matter</h3><p>More relevant, representative observations can outperform a more elaborate algorithm. Extra biased or duplicated data may not help.</p></div></article>
+      <article><span>09</span><div><h3>Combine models when useful</h3><p>Ensembles can reduce some errors by combining diverse predictors. Shared systematic errors limit the benefit.</p></div></article>
+      <article><span>10</span><div><h3>Simple is not always more accurate</h3><p>Simplicity may support interpretation and regularization, but predictive accuracy is an empirical question.</p></div></article>
+      <article><span>11</span><div><h3>Expressibility is not learnability</h3><p>A model class might contain the right solution while the available data, computation, or search process cannot reliably find it.</p></div></article>
+      <article><span>12</span><div><h3>Prediction is not causation</h3><p>An association may arise from confounding or selection effects. Causal claims require appropriate assumptions and study designs.</p></div></article>
+    </div>
+    <h2>Key terminology</h2>
+    <dl class="learn-glossary">
+      <div><dt>Feature</dt><dd>An input variable or computed representation of information.</dd></div><div><dt>Inductive bias</dt><dd>Assumptions that guide learning beyond observed examples.</dd></div><div><dt>Loss function</dt><dd>A numerical measure of prediction error or an objective to minimize.</dd></div><div><dt>Generalization</dt><dd>Performance on previously unseen examples from the relevant population.</dd></div><div><dt>Overfitting</dt><dd>Learning patterns specific to training data that do not transfer well.</dd></div><div><dt>Bias–variance trade-off</dt><dd>A way to understand systematic error and sensitivity to the training sample.</dd></div><div><dt>Regularization</dt><dd>Methods that constrain or penalize models to improve generalization.</dd></div><div><dt>Ensemble</dt><dd>A prediction system combining multiple models.</dd></div><div><dt>Confounder</dt><dd>A variable that can distort an observed exposure–outcome association.</dd></div><div><dt>Held-out test set</dt><dd>Examples reserved for evaluating the final model, not tuning it.</dd></div>
+    </dl>
+    <h2>Check your understanding</h2>
+    <div class="learn-quiz" data-learning-quiz>
+      <fieldset data-answer="b" data-feedback="Training performance can be misleading; independent test examples help assess generalization."><legend>1. Which result best indicates whether your model generalizes?</legend><label><input type="radio" name="q1" value="a"> Near-zero training loss</label><label><input type="radio" name="q1" value="b"> Good performance on an untouched test set</label><label><input type="radio" name="q1" value="c"> A very large number of parameters</label><p class="learn-quiz-feedback" aria-live="polite"></p></fieldset>
+      <fieldset data-answer="c" data-feedback="The product feature makes XOR separable by a threshold, illustrating the importance of representation."><legend>2. Why does the product x₁ × x₂ help solve XOR in Experiment 2?</legend><label><input type="radio" name="q2" value="a"> It increases the number of examples</label><label><input type="radio" name="q2" value="b"> It proves that the classes are causal</label><label><input type="radio" name="q2" value="c"> It transforms the problem into one with a simple separating threshold</label><p class="learn-quiz-feedback" aria-live="polite"></p></fieldset>
+      <fieldset data-answer="a" data-feedback="Confounding may explain an association. Causal conclusions require more evidence and suitable assumptions."><legend>3. A drug is associated with worse outcomes in observational data. What follows?</legend><label><input type="radio" name="q3" value="a"> The association alone does not establish the drug's causal effect</label><label><input type="radio" name="q3" value="b"> The drug definitely causes harm</label><label><input type="radio" name="q3" value="c"> The association is always false</label><p class="learn-quiz-feedback" aria-live="polite"></p></fieldset>
+      <fieldset data-answer="b" data-feedback="Even if the right model exists in a hypothesis space, finite data or optimization limitations may prevent learning it."><legend>4. If a model can represent the correct relationship, will training always discover it?</legend><label><input type="radio" name="q4" value="a"> Yes, representability guarantees successful learning</label><label><input type="radio" name="q4" value="b"> No, data, inductive bias, and optimization still matter</label><label><input type="radio" name="q4" value="c"> Only if the model is linear</label><p class="learn-quiz-feedback" aria-live="polite"></p></fieldset>
+      <div class="learn-actions"><button type="button" class="learn-button learn-primary" data-check-quiz>Check answers</button><button type="button" class="learn-button learn-secondary" data-reset-quiz>Try again</button><strong data-quiz-score aria-live="polite"></strong></div>
+    </div>
+    <p class="learn-note">Source: Pedro Domingos (2012), <a href="{{ module.doi_url }}" target="_blank" rel="noopener noreferrer">{{ module.title }}</a>. Experiments and notes are original educational illustrations developed for Bukhari Lab.</p>
+  </div>
+</div>
