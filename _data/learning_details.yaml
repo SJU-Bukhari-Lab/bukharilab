@@ -1,0 +1,326 @@
+deep-learning:
+  lead: How does a photograph become a numerical representation, and how does a neural network learn to recognize what it sees? Follow the computations through layers, activations, loss, and feedback.
+  watch_intro: Begin with the difference between manually designed features and representations learned from data.
+  watch_questions:
+    - What information passes through successive layers?
+    - Why do we need nonlinear activation functions?
+    - How does the error signal tell each weight how to change?
+    - What changes when a model must process a sequence instead of an image?
+  citation: "Nature 521, 436–444 (2015). DOI: 10.1038/nature14539."
+  read_steps:
+    - {title: "First pass", text: "Trace supervised learning, the loss landscape, and the discussion of representation learning."}
+    - {title: "Second pass", text: "Study the explanation of backpropagation and the illustrative computation graph. Trace a weighted sum, activation, and derivative."}
+    - {title: "Reflect", text: "Compare convolutional networks, recurrent networks, and the concluding outlook. This is a review of several architectures, not a single experimental model."}
+  takeaway: "A deep model learns useful intermediate representations by composing trainable transformations. Backpropagation computes gradients; an optimizer uses those gradients to update parameters."
+  concepts:
+    - {title: "Numerical inputs", text: "Images can be represented by pixel intensities; text and other data require appropriate encoding. The model receives numerical tensors."}
+    - {title: "Weights and biases", text: "A unit computes a weighted sum plus a bias. Parameters change during training, while inputs and intermediate activations depend on the example."}
+    - {title: "Nonlinear activations", text: "ReLU, sigmoid, and tanh allow compositions to express nonlinear functions. Without nonlinearities, stacked affine layers remain affine."}
+    - {title: "Learned representations", text: "Intermediate activation vectors encode patterns useful for the objective. Parameters store the learned transformation; activations are computed for each input."}
+    - {title: "Loss and generalization", text: "Training minimizes an objective over examples, but held-out evaluation measures whether the acquired representation transfers."}
+    - {title: "Backpropagation", text: "The chain rule propagates derivatives backward from the loss, enabling efficient calculation of gradients for every parameter."}
+    - {title: "Stochastic gradient descent", text: "Mini-batch gradients estimate the full-data gradient; repeated updates move parameters through a high-dimensional objective landscape."}
+    - {title: "Convolutions", text: "Local receptive fields and shared weights exploit spatial structure; deeper features can combine simpler patterns."}
+    - {title: "Recurrent networks", text: "A recurrent hidden state summarizes information from earlier time steps. Training over long sequences can be difficult due to gradient attenuation or growth."}
+  glossary:
+    - {title: "Tensor", text: "A multidimensional array of numbers."}
+    - {title: "Activation", text: "A unit's output after a transformation and optional nonlinearity."}
+    - {title: "Embedding", text: "A numerical vector representing an entity or input."}
+    - {title: "Loss", text: "A numerical measure of prediction error or another training objective."}
+    - {title: "Gradient", text: "Partial derivatives of the objective with respect to parameters."}
+    - {title: "ReLU", text: "Rectified linear unit: max(0, z)."}
+    - {title: "Backpropagation", text: "Application of the chain rule to calculate gradients through a network."}
+    - {title: "Recurrent state", text: "An activation passed from one sequence step to the next."}
+  labs:
+    - id: neuron
+      topic: Forward pass
+      title: Build a neuron from two features
+      description: "Use two numerical inputs, a weight for each, a bias, and an activation. Follow z = w₁x₁ + w₂x₂ + b and see how each number affects the output."
+      controls:
+        - {id: x1, label: "Input x₁", min: -2, max: 2, step: 0.1, value: 1.2}
+        - {id: x2, label: "Input x₂", min: -2, max: 2, step: 0.1, value: 0.5}
+        - {id: w1, label: "Weight w₁", min: -2, max: 2, step: 0.1, value: 0.8}
+        - {id: w2, label: "Weight w₂", min: -2, max: 2, step: 0.1, value: -1}
+        - {id: bias, label: Bias, min: -2, max: 2, step: 0.1, value: 0.2}
+        - id: act
+          label: Activation function
+          type: select
+          value: relu
+          options: [{value: relu, label: ReLU}, {value: sigmoid, label: Sigmoid}, {value: tanh, label: Tanh}, {value: linear, label: Linear}]
+      caption: "Two inputs → weighted sum → activation. The dot is the current z on the selected activation curve."
+      challenge: "Make z negative. Compare ReLU, tanh, and sigmoid. Which outputs are bounded, and which returns exactly zero for negative inputs?"
+    - id: backprop
+      topic: Backpropagation
+      title: Train a tiny two-layer network
+      description: "One input passes through h = tanh(w₁x) and ŷ = w₂h. The target is 1.5. Watch actual gradient-descent updates with loss ½(ŷ − target)²."
+      controls:
+        - {id: steps, label: Training steps, min: 0, max: 30, step: 1, value: 0}
+        - {id: rate, label: Learning rate, min: 0.01, max: 0.8, step: 0.01, value: 0.2}
+        - {id: initial, label: Initial first weight, min: -1.5, max: 1.5, step: 0.1, value: 0.4}
+      caption: "Actual full-batch gradient descent on one example, with current forward-pass values and loss history."
+      challenge: "Increase training steps and compare loss. Change the first weight or the learning rate; different initializations change the training path."
+    - id: recurrent
+      topic: Sequence representations
+      title: Watch memory decay in a recurrent state
+      description: "A simple recurrent system processes the sequence [1, 0, 0, 0, 0, 0, 0, 0]: hₜ = a × hₜ₋₁ + xₜ, starting at zero. This linear toy model isolates the effect of recurrence."
+      controls:
+        - {id: memory, label: Recurrent weight a, min: 0, max: 1.2, step: 0.05, value: 0.7}
+        - {id: steps, label: Time steps, min: 1, max: 8, step: 1, value: 8}
+      caption: "Orange: each current input. Blue: accumulated hidden state."
+      challenge: "Compare a = 0.3, 1.0, and 1.2. What happens to information from the first input? Real RNNs use nonlinear states and often gated mechanisms."
+  quiz:
+    - question: What typically stores the learned transformation after training?
+      options: ["Only the predicted labels", "The trainable weights and biases", "The original images inside every activation"]
+      answer: 1
+      feedback: "The parameters encode learned transformations; intermediate activations are recomputed for each example."
+    - question: Why add nonlinear activation functions between affine layers?
+      options: ["To permit nonlinear representations", "To eliminate all gradient calculations", "To guarantee accuracy"]
+      answer: 0
+      feedback: "A stack of affine transformations without nonlinearities can be collapsed into one affine transformation."
+    - question: What does backpropagation calculate?
+      options: ["The final test set accuracy", "The input labels", "The gradient of loss with respect to parameters"]
+      answer: 2
+      feedback: "An optimizer then uses the gradients to update the model."
+adam:
+  lead: Standard SGD uses a single learning rate. Adam combines a smoothed gradient direction with adaptive scaling based on recent squared gradients. Explore what each part does.
+  watch_intro: Start with the intuition of moving along a narrow, curved loss valley before examining the update equations.
+  watch_questions:
+    - How do gradient directions fluctuate in stochastic training?
+    - What do the first and second moment estimates track?
+    - Why are the estimates initially biased toward zero?
+    - Why can Adam and SGD take different steps on the same objective?
+  citation: "arXiv:1412.6980 (2014); ICLR 2015."
+  read_steps:
+    - {title: "First pass", text: "Read the introduction and Algorithm 1. Identify learning rate, beta₁, beta₂, epsilon, and the moment state."}
+    - {title: "Second pass", text: "Calculate the first two updates by hand, including bias correction. Compare with the paper's experiments and AdaMax."}
+    - {title: "Reflect", text: "Adam is widely useful, not universally superior. Later work identified caveats in the original convergence analysis; evaluate optimizers empirically."}
+  takeaway: "Adam estimates a gradient's direction and squared magnitude for each parameter and rescales its update. The running moments belong to optimizer state, not a learned feature."
+  concepts:
+    - {title: "Stochastic gradients", text: "Gradients computed on subsets of examples fluctuate; the expected descent direction can differ from a single batch."}
+    - {title: "First moment m", text: "mₜ = β₁mₜ₋₁ + (1−β₁)gₜ. This exponential average smooths the signed gradient."}
+    - {title: "Second raw moment v", text: "vₜ = β₂vₜ₋₁ + (1−β₂)gₜ². It tracks recent squared gradient magnitude, not centered variance."}
+    - {title: "Bias correction", text: "m̂ = m/(1−β₁ᵗ) and v̂ = v/(1−β₂ᵗ). The zero-initialized averages otherwise start biased toward zero."}
+    - {title: "Parameter update", text: "θ ← θ − α m̂/(√v̂ + ε), performed elementwise. The moment estimates can make each coordinate's effective update different."}
+    - {title: "Defaults", text: "The original paper recommends α=0.001, β₁=0.9, β₂=0.999, ε=10⁻⁸ as useful defaults, not universal optima."}
+    - {title: "SGD comparison", text: "SGD uses θ ← θ − αg. Adam adjusts the step according to gradient history; both still require suitable settings."}
+    - {title: "Limitations", text: "Adam may not always generalize or converge better. Loss landscapes, learning rate, regularization, and data influence outcomes."}
+  glossary:
+    - {title: "Optimizer", text: "Algorithm for updating model parameters to reduce an objective."}
+    - {title: "Learning rate α", text: "The global multiplier for parameter updates."}
+    - {title: "Momentum", text: "A running estimate of the signed gradient direction."}
+    - {title: "Exponential moving average", text: "Weighted history giving more recent observations greater weight."}
+    - {title: "Bias correction", text: "Compensation for the initial zero values of moment estimates."}
+    - {title: "Epsilon", text: "Small positive constant stabilizing the denominator."}
+    - {title: "AdaMax", text: "A related variant using an infinity-norm-based scale estimate."}
+  labs:
+    - id: adam-moments
+      topic: Moments and bias correction
+      title: Calculate Adam one gradient at a time
+      description: "Use the fixed gradient sequence [4, −2, 3, 0, −1, 2, −3, 1]. Change β₁ and β₂ to see exactly how the two moment estimates evolve."
+      controls:
+        - {id: t, label: Gradient step, min: 1, max: 8, step: 1, value: 1}
+        - {id: b1, label: Beta₁, min: 0, max: 0.99, step: 0.01, value: 0.9}
+        - {id: b2, label: Beta₂, min: 0, max: 0.999, step: 0.001, value: 0.999}
+      caption: "The bars show raw and bias-corrected first and second moments at the selected step."
+      challenge: "At step 1, compare raw m and v with their corrected values. Then change β₁, advance through negative gradients, and inspect the smoothed direction."
+    - id: adam-path
+      topic: Loss landscape
+      title: Compare SGD and Adam in a steep valley
+      description: "Both optimizers start at (3, 2) on L(x,y) = ½(x² + 12y²). Their paths use the same gradients, with separate learning rates; no random noise is added here."
+      controls:
+        - {id: steps, label: Update steps, min: 1, max: 50, step: 1, value: 20}
+        - {id: sgd, label: SGD learning rate, min: 0.01, max: 0.18, step: 0.01, value: 0.08}
+        - {id: adam, label: Adam learning rate, min: 0.01, max: 0.25, step: 0.01, value: 0.12}
+      caption: "Blue path: SGD. Orange path: Adam. Ellipses are equal-loss contours; the center is the minimum."
+      challenge: "Increase SGD's learning rate near 0.17 and watch the steep direction oscillate. Adjust Adam independently. Do not infer universal superiority from this toy example."
+    - id: adam-noise
+      topic: Stochastic optimization
+      title: Train with noisy gradient estimates
+      description: "Minimize L(w) = ½w² from w=3. The deterministic synthetic noise sequence changes the estimated gradient g = w + noise. Compare the exact underlying loss across 40 updates."
+      controls:
+        - {id: noise, label: Noise amplitude, min: 0, max: 3, step: 0.1, value: 1.2}
+        - {id: rate, label: Learning rate (both), min: 0.01, max: 0.35, step: 0.01, value: 0.1}
+        - {id: steps, label: Updates, min: 1, max: 40, step: 1, value: 25}
+      caption: "True objective per update, not the noisy gradient estimate. Both optimizers receive the same exogenous noise at each step."
+      challenge: "Set noise to zero, then increase it. Change the learning rate and see how the trajectories and final losses respond."
+  quiz:
+    - question: Which quantity is averaged by Adam's second moment?
+      options: ["Squared gradients", "Predicted class probabilities", "The centered variance of the input pixels"]
+      answer: 0
+      feedback: "v is an exponential average of elementwise squared gradients."
+    - question: Why divide mₜ by (1−β₁ᵗ)?
+      options: ["To make every step identical", "To compensate for initialization at zero", "To remove every bad gradient"]
+      answer: 1
+      feedback: "Bias correction counters the zero-initialized moment estimate, especially early in training."
+    - question: Does Adam always beat SGD?
+      options: ["Yes, on every dataset", "Only for images", "No; performance depends on the objective, settings, and data"]
+      answer: 2
+      feedback: "Compare optimizers on appropriate validation data and tune their settings."
+alexnet:
+  lead: In 2012, AlexNet demonstrated how a large convolutional network, GPU computation, and regularization could dramatically improve ImageNet recognition. Explore its building blocks from pixels to feature maps.
+  watch_intro: Follow the image through convolutional layers, ReLU, pooling, and the classifier.
+  watch_questions:
+    - How can a learned kernel detect a local visual pattern?
+    - What does pooling preserve and discard?
+    - Why do shared weights reduce parameters compared with dense image processing?
+    - How did training choices and GPU computation help AlexNet scale?
+  citation: "Advances in Neural Information Processing Systems 25 (2012)."
+  read_steps:
+    - {title: "Architecture", text: "Trace the paper's network diagram: five convolutional and three fully connected layers, ending in a 1,000-class output."}
+    - {title: "Training choices", text: "Read the discussions of ReLU, multiple GPUs, overlapping pooling, augmentation, and dropout."}
+    - {title: "Results and context", text: "Distinguish top-1 and top-5 error, the evaluation setup, and the original architecture from modern variants."}
+  takeaway: "AlexNet helped establish large supervised CNNs as powerful visual recognition systems. Convolution, nonlinearities, pooling, training infrastructure and regularization worked together."
+  concepts:
+    - {title: "Pixel representation", text: "An image is a tensor of spatial positions and channels, such as RGB. A filter processes a local patch across its input channels."}
+    - {title: "Convolution and weight sharing", text: "A kernel slides across positions, using the same trainable weights to generate a feature map. Deep-learning libraries usually implement cross-correlation."}
+    - {title: "Stride and padding", text: "Stride controls how far a kernel moves. Padding adds boundary values, affecting spatial output dimensions."}
+    - {title: "Max pooling", text: "A window selects its largest activation, reducing spatial resolution and retaining strong local responses."}
+    - {title: "ReLU", text: "The rectifier preserves positive preactivations and zeroes negative ones; the paper emphasized faster training than saturating units in its experiments."}
+    - {title: "Architecture", text: "Five convolutional layers and three fully connected layers classify images into 1,000 categories."}
+    - {title: "Dropout", text: "Randomly disabling selected units during training reduces reliance on particular activations. The original method scales at inference; modern inverted dropout scales during training."}
+    - {title: "Augmentation and GPU scaling", text: "Training benefited from image transformations and parallel GPU processing. The 2012 results depended on the whole training system."}
+    - {title: "Top-k metrics", text: "Top-1 requires the highest-ranked class to match. Top-5 counts a success if the correct class is among the five most probable."}
+  glossary:
+    - {title: "Kernel", text: "A small array of trainable weights applied to local input patches."}
+    - {title: "Feature map", text: "Spatial array of responses produced by a filter."}
+    - {title: "Channel", text: "One of multiple feature-map dimensions per spatial location."}
+    - {title: "Receptive field", text: "Region of the input influencing a particular unit."}
+    - {title: "Pooling", text: "Spatial aggregation within windows."}
+    - {title: "Dropout", text: "Stochastic regularization via masking activations during training."}
+    - {title: "Softmax", text: "Transformation of logits into a normalized probability distribution."}
+  labs:
+    - id: convolution
+      topic: Spatial feature extraction
+      title: Slide a kernel over an image
+      description: "The input is a synthetic 5×5 grayscale image. Select a 3×3 kernel and move the highlighted window. Compute the same weighted sums used in a convolutional layer (cross-correlation)."
+      controls:
+        - id: kernel
+          label: Kernel
+          type: select
+          value: vertical
+          options: [{value: vertical, label: "Vertical edge"}, {value: horizontal, label: "Horizontal edge"}, {value: blur, label: "Mean blur"}]
+        - {id: row, label: Window row, min: 0, max: 2, step: 1, value: 1}
+        - {id: col, label: Window column, min: 0, max: 2, step: 1, value: 1}
+      caption: "Highlighted cells are the current patch and the corresponding output. Output map is 3×3 (stride 1, no padding)."
+      challenge: "Choose different edge kernels. Move the patch and observe where large positive or negative responses occur. Try the blur kernel."
+    - id: pooling
+      topic: Local aggregation
+      title: Turn a feature map into a smaller map
+      description: "Apply a pooling window to a 4×4 feature map. Compare maximum and mean aggregation, and change the stride."
+      controls:
+        - id: mode
+          label: Pooling operation
+          type: select
+          value: max
+          options: [{value: max, label: Max pooling}, {value: mean, label: Average pooling}]
+        - {id: stride, label: Stride, min: 1, max: 2, step: 1, value: 2}
+      caption: "A 2×2 pooling window produces the calculated output map, without padding."
+      challenge: "Compare max pooling with average pooling. Set stride to 1 and inspect how overlapping windows change the output size."
+    - id: conv-shape
+      topic: CNN architecture
+      title: Design a convolutional layer
+      description: "Change input width, kernel size, stride, padding, and output channels. For a square input with three channels, calculate O = floor((N + 2P − K)/S) + 1 and parameters = (K²×3 + 1)×C."
+      controls:
+        - {id: size, label: Input width N, min: 16, max: 224, step: 8, value: 64}
+        - {id: kernel, label: Kernel width K, min: 1, max: 11, step: 2, value: 5}
+        - {id: stride, label: Stride S, min: 1, max: 4, step: 1, value: 2}
+        - {id: pad, label: Padding P, min: 0, max: 5, step: 1, value: 2}
+        - {id: channels, label: Output channels C, min: 8, max: 96, step: 8, value: 32}
+      caption: "Illustrative tensor volumes labeled with exact calculated dimensions; spatial drawings are schematic."
+      challenge: "Double the input width. How do output activation count and parameter count differ? Compare this with changing the number of filters."
+    - id: dropout
+      topic: Regularization
+      title: Mask activations with dropout
+      description: "A vector of eight activations is fed to the next layer. Observe deterministic example dropout masks at different rates. This demonstration uses modern inverted dropout scaling."
+      controls:
+        - {id: p, label: Drop probability, min: 0, max: 0.8, step: 0.1, value: 0.5}
+        - {id: seed, label: Mask example, min: 1, max: 12, step: 1, value: 1}
+      caption: "Blue bars: input activations. Orange bars: surviving activations divided by (1−p); dropped activations become zero."
+      challenge: "Change the mask example at 50% and compare output vectors. A single mask need not keep exactly half. Dropout is disabled at inference."
+  quiz:
+    - question: Why reuse a convolution filter at many locations?
+      options: ["To learn a local pattern with shared parameters", "To force every image into one class", "To remove every nonlinearity"]
+      answer: 0
+      feedback: "Weight sharing allows a filter to detect a similar pattern at different positions."
+    - question: What does max pooling select?
+      options: ["The smallest pixel", "The largest activation in its window", "A random model parameter"]
+      answer: 1
+      feedback: "Max pooling aggregates local responses by keeping their maximum."
+    - question: What is a top-5 success?
+      options: ["The model uses five layers", "Five training epochs complete", "The correct class appears among the five highest-ranked predictions"]
+      answer: 2
+      feedback: "Top-5 evaluates whether the ground-truth class appears in the five highest predicted scores."
+resnet:
+  lead: Why can making a plain neural network deeper actually make training harder? ResNet introduces shortcuts so a block learns a change to its input rather than an entirely new transformation.
+  watch_intro: Trace the shortcut and residual branch separately before thinking about the optimization of very deep networks.
+  watch_questions:
+    - What is the degradation problem and how is it different from overfitting?
+    - What is the difference between H(x) and F(x) + x?
+    - What passes through an identity shortcut?
+    - When does the shortcut need to change the shape of a tensor?
+  citation: "CVPR 2016, pp. 770–778; arXiv:1512.03385 (2015)."
+  read_steps:
+    - {title: "First pass", text: "Study the degradation phenomenon and residual-block diagram. Contrast training errors of plain and residual networks."}
+    - {title: "Second pass", text: "Trace identity and projection shortcuts; examine basic and bottleneck blocks and the network configurations."}
+    - {title: "Reflect", text: "Compare their reported experiments on ImageNet and CIFAR-10. Distinguish single-model results from the reported 3.57% ensemble test error."}
+  takeaway: "Residual connections supply an identity path and let trainable layers learn a correction. They often make very deep networks easier to optimize, but do not mathematically guarantee useful gradients or improved accuracy in every setting."
+  concepts:
+    - {title: "Degradation problem", text: "The paper reports that deeper plain networks can have higher training error than shallower ones, indicating an optimization problem rather than merely overfitting."}
+    - {title: "Residual function", text: "If H(x) is the desired mapping, a block can learn F(x)=H(x)−x and add the input back to obtain H(x)."}
+    - {title: "Identity shortcut", text: "For compatible tensor shapes, x bypasses the trainable branch and is added elementwise to its output."}
+    - {title: "Projection shortcut", text: "When shapes do not match, a learned projection (often 1×1 convolution with appropriate stride) can align dimensions."}
+    - {title: "Gradient paths", text: "Ignoring a post-addition activation, the derivative of x+F(x) is I+F′(x). The identity term gives an additional route for signal flow."}
+    - {title: "Basic residual block", text: "The paper uses stacked 3×3 convolution layers with a shortcut in shallower variants."}
+    - {title: "Bottleneck block", text: "Deeper variants use 1×1, 3×3, and 1×1 convolutions to control computation and internal channel dimensions."}
+    - {title: "Depth and evidence", text: "ResNet tested networks with up to 152 layers on ImageNet. The benefit is demonstrated empirically, not guaranteed by depth alone."}
+  glossary:
+    - {title: "Residual", text: "A learned difference relative to the input mapping."}
+    - {title: "Identity", text: "A mapping that passes its input unchanged."}
+    - {title: "Skip connection", text: "A direct connection bypassing intermediate transformations."}
+    - {title: "Elementwise addition", text: "Adding corresponding values of equally shaped tensors."}
+    - {title: "Projection", text: "A learned mapping that can match shortcut dimensions."}
+    - {title: "Bottleneck", text: "A block using a narrower hidden channel dimension to reduce computation."}
+  labs:
+    - id: residual-block
+      topic: Residual learning
+      title: Follow the two branches of a residual block
+      description: "Use a one-number network input x. The toy residual branch is F(x)=ax+b. Change x, a, and b and inspect the direct and residual paths before addition."
+      controls:
+        - {id: x, label: "Input x", min: -3, max: 3, step: 0.1, value: 2}
+        - {id: a, label: Residual weight a, min: -1.5, max: 1.5, step: 0.1, value: 0.3}
+        - {id: b, label: Residual bias b, min: -2, max: 2, step: 0.1, value: 0}
+      caption: "Residual output F(x)+x before any post-addition activation; a scalar teaching analogue of a tensor block."
+      challenge: "Set a and b to zero. What is the output of the residual block? Contrast this with the plain branch F(x)."
+    - id: residual-gradient
+      topic: Gradient flow
+      title: Compare gradients across many layers
+      description: "Compare a toy stack of plain maps y=ax with residual maps y=x+ax. For L blocks, their derivatives are aᴸ and (1+a)ᴸ, respectively; there are no nonlinearities or normalization here."
+      controls:
+        - {id: layers, label: Number of blocks L, min: 1, max: 30, step: 1, value: 12}
+        - {id: a, label: Branch derivative a, min: -0.9, max: 0.9, step: 0.05, value: 0.1}
+      caption: "Log₁₀ magnitude of the derivative from output to input; zero is clamped to 10⁻¹² for visualization."
+      challenge: "Try a = 0, 0.1, and −0.5. Residual derivatives can still shrink or grow; the identity term offers a path, not a guarantee."
+    - id: residual-shape
+      topic: Tensor shapes
+      title: Decide whether a shortcut needs projection
+      description: "A main branch changes spatial resolution through stride and changes output channels. Select input and desired output channels. The two branches must have matching dimensions before addition."
+      controls:
+        - {id: size, label: Input spatial width, min: 16, max: 64, step: 16, value: 32}
+        - {id: cin, label: Input channels, min: 16, max: 128, step: 16, value: 32}
+        - {id: cout, label: Output channels, min: 16, max: 128, step: 16, value: 64}
+        - {id: stride, label: Spatial stride, min: 1, max: 2, step: 1, value: 2}
+      caption: "A matching identity is parameter-free. The example projection is a stride-S, 1×1 convolution without bias; parameter count is Cin×Cout."
+      challenge: "Set stride=1 and equal input/output channels. Now double output channels or use stride=2. Why can't the original input be directly added?"
+  quiz:
+    - question: If F(x)=0, what does the residual block return before activation?
+      options: ["Zero", "x", "The loss value"]
+      answer: 1
+      feedback: "The identity shortcut makes F(x)+x = x."
+    - question: What did the degradation problem demonstrate?
+      options: ["Deeper plain networks may have higher training error", "Every deep network overfits", "Residual networks never fail"]
+      answer: 0
+      feedback: "Higher training error points to difficulty optimizing deeper plain networks."
+    - question: When is a projection shortcut useful?
+      options: ["Only when learning rate equals zero", "Only for classification labels", "When spatial resolution or channel dimensions must match the residual branch"]
+      answer: 2
+      feedback: "The two branches must have compatible shapes for elementwise addition."
