@@ -1,0 +1,113 @@
+{% assign module = site.data.learning_modules | where: "id", page.module_id | first %}
+{% assign details = site.data.learning_details[page.module_id] %}
+<div class="learning learn-lesson">
+  <a class="learn-back" href="{{ '/learning/' | relative_url }}">← Learning pathway</a>
+  <div class="learn-lesson-header">
+    <div>
+      <p class="learn-eyebrow">Series {{ module.series }} · Paper {{ module.number }} · {{ module.topic }}</p>
+      <h1>{{ module.title }}</h1>
+      <p class="learn-byline">{{ module.author }} · {{ module.venue }} · {{ module.year }}</p>
+      <p class="learn-lead">{{ details.lead }}</p>
+    </div>
+    <div class="learn-share" data-share-url="{{ module.url | absolute_url }}" data-share-title="{{ module.title | escape }} — Bukhari Lab">
+      <button type="button" class="learn-button learn-secondary" data-share-toggle aria-expanded="false">Share paper <span aria-hidden="true">↗</span></button>
+      <div class="learn-share-menu" hidden>
+        <button type="button" data-copy-link>Copy lesson link</button>
+        <a data-share-network="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url={{ module.url | absolute_url | url_encode }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a data-share-network="x" href="https://twitter.com/intent/tweet?url={{ module.url | absolute_url | url_encode }}" target="_blank" rel="noopener noreferrer">X</a>
+        <button type="button" data-share-network="email">Email</button>
+      </div><span class="learn-sr-only" aria-live="polite" data-share-status></span>
+    </div>
+  </div>
+  <nav class="learn-tabs" aria-label="Lesson sections" data-learn-tabs>
+    <a id="tab-watch" href="#watch"><span aria-hidden="true">▶</span> Watch</a>
+    <a id="tab-read" href="#read"><span aria-hidden="true">▤</span> Read</a>
+    <a id="tab-try" href="#try"><span aria-hidden="true">↗</span> Try</a>
+    <a id="tab-summary" href="#summary"><span aria-hidden="true">✓</span> Concept summary</a>
+  </nav>
+  <div id="watch" class="learn-panel" data-learn-panel aria-labelledby="tab-watch">
+    <div class="learn-watch-grid">
+      <div>
+        <h2>Watch the paper explained</h2>
+        <p>{{ details.watch_intro }}</p>
+        <div class="learn-video"><button type="button" class="learn-video-cover" data-video-play data-video-id="{{ module.video_id }}" aria-label="Play {{ module.title | escape }}"><img src="{{ module.thumbnail | relative_url }}" alt="" width="900" height="506"><span class="learn-play-icon" aria-hidden="true">▶</span></button></div>
+        <p><a href="https://youtu.be/{{ module.video_id }}" target="_blank" rel="noopener noreferrer">Watch directly on YouTube ↗</a></p>
+      </div>
+      <aside class="learn-callout">
+        <h3>As you watch, ask yourself</h3>
+        <ol>{% for question in details.watch_questions %}<li>{{ question }}</li>{% endfor %}</ol>
+        <a class="learn-button learn-primary" href="#read" data-learn-jump>Read the original paper →</a>
+      </aside>
+    </div>
+  </div>
+  <div id="read" class="learn-panel" data-learn-panel aria-labelledby="tab-read">
+    <h2>Read the original research</h2>
+    <div class="learn-reading-card">
+      <div><p class="learn-eyebrow">Original paper · {{ module.year }}</p><h3>{{ module.title }}</h3><p>{{ module.author }}. <em>{{ module.venue }}</em>.</p><p>{{ details.citation }}</p></div>
+      <div class="learn-actions"><a class="learn-button learn-primary" href="{{ module.paper_url }}" target="_blank" rel="noopener noreferrer">Open / download PDF ↗</a><a class="learn-button learn-secondary" href="{{ module.doi_url }}" target="_blank" rel="noopener noreferrer">Paper details ↗</a></div>
+    </div>
+    <h3>What to look for while reading</h3>
+    <div class="learn-reading-steps">
+      {% for step in details.read_steps %}<div><strong>{{ step.title }}</strong><p>{{ step.text }}</p></div>{% endfor %}
+    </div>
+    <p class="learn-note">The experiments and notes are original teaching companions; they use simplified examples rather than reproducing the paper's full experiments.</p>
+    <a class="learn-button learn-primary" href="#try" data-learn-jump>Put the ideas into practice →</a>
+  </div>
+  <div id="try" class="learn-panel" data-learn-panel aria-labelledby="tab-try">
+    <h2>Interactive experiments</h2>
+    <p>Change the inputs, predict what will happen, and compare your prediction to the calculated visualization.</p>
+    <noscript><p class="learn-note">Enable JavaScript to run these experiments and the knowledge check.</p></noscript>
+    <div class="learn-experiments">
+      {% for lab in details.labs %}
+      <article class="learn-lab" data-paper-lab="{{ lab.id }}">
+        <div class="learn-lab-heading"><div><p class="learn-eyebrow">{{ lab.topic }}</p><h3>{{ forloop.index }}. {{ lab.title }}</h3></div><button type="button" class="learn-reset" data-paper-reset>Reset</button></div>
+        <p>{{ lab.description }}</p>
+        <div class="learn-lab-layout">
+          <div class="learn-controls">
+            {% for control in lab.controls %}
+            <label for="{{ lab.id }}-{{ control.id }}">{{ control.label }}{% if control.type != 'select' %}<output data-paper-output="{{ control.id }}">{{ control.value }}</output>{% endif %}</label>
+            {% if control.type == 'select' %}
+              <select id="{{ lab.id }}-{{ control.id }}" data-paper-control="{{ control.id }}">{% for option in control.options %}<option value="{{ option.value }}"{% if option.value == control.value %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select>
+            {% else %}
+              <input id="{{ lab.id }}-{{ control.id }}" data-paper-control="{{ control.id }}" type="range" min="{{ control.min }}" max="{{ control.max }}" step="{{ control.step }}" value="{{ control.value }}">
+            {% endif %}
+            {% endfor %}
+            <div class="learn-metrics" data-paper-metrics aria-live="polite"></div>
+            <p data-paper-insight aria-live="polite"></p>
+          </div>
+          <div class="learn-plot"><div data-paper-plot></div><p class="learn-caption">{{ lab.caption }}</p></div>
+        </div>
+        <p class="learn-challenge"><strong>Try:</strong> {{ lab.challenge }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    <a class="learn-button learn-primary" href="#summary" data-learn-jump>Review the key concepts →</a>
+  </div>
+  <div id="summary" class="learn-panel" data-learn-panel aria-labelledby="tab-summary">
+    <h2>Key concepts and terminology</h2>
+    <p>{{ details.takeaway }}</p>
+    <div class="learn-concepts">
+      {% for concept in details.concepts %}<article><span>{{ forloop.index }}</span><div><h3>{{ concept.title }}</h3><p>{{ concept.text }}</p></div></article>{% endfor %}
+    </div>
+    <h2>Glossary</h2>
+    <dl class="learn-glossary">{% for term in details.glossary %}<div><dt>{{ term.title }}</dt><dd>{{ term.text }}</dd></div>{% endfor %}</dl>
+    <h2>Check your understanding</h2>
+    <div class="learn-quiz" data-learning-quiz>
+      {% for question in details.quiz %}
+        {% assign qnum = forloop.index %}
+        <fieldset data-answer="{{ question.answer }}" data-feedback="{{ question.feedback | escape }}"><legend>{{ qnum }}. {{ question.question }}</legend>{% for option in question.options %}<label><input type="radio" name="q{{ qnum }}" value="{{ forloop.index0 }}"> {{ option }}</label>{% endfor %}<p class="learn-quiz-feedback" aria-live="polite"></p></fieldset>
+      {% endfor %}
+      <div class="learn-actions"><button type="button" class="learn-button learn-primary" data-check-quiz>Check answers</button><button type="button" class="learn-button learn-secondary" data-reset-quiz>Try again</button><strong data-quiz-score aria-live="polite"></strong></div>
+    </div>
+    <p class="learn-note">Source: {{ module.author }} ({{ module.year }}), <a href="{{ module.doi_url }}" target="_blank" rel="noopener noreferrer">{{ module.title }}</a>. All examples are illustrative and calculated in your browser.</p>
+    {% assign next_number = module.number | plus: 1 %}
+    {% assign previous_number = module.number | minus: 1 %}
+    <div class="learn-actions learn-lesson-navigation">
+      {% for item in site.data.learning_modules %}
+        {% assign num = item.number | plus: 0 %}
+        {% if num == previous_number %}<a class="learn-button learn-secondary" href="{{ item.url | relative_url }}">← Paper {{ item.number }}: {{ item.topic }}</a>{% endif %}
+        {% if num == next_number %}<a class="learn-button learn-primary" href="{{ item.url | relative_url }}">Next: Paper {{ item.number }} →</a>{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>

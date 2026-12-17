@@ -359,7 +359,36 @@
       set(root,"[data-quiz-score]","");
     });
   }
+  function initCatalog(root) {
+    const cards = qsa(root, "[data-learning-card]");
+    const groups = qsa(root, "[data-learning-group]");
+    const query = qs(root, "[data-learning-search]");
+    const size = qs(root, "[data-learning-page-size]");
+    const prev = qs(root, "[data-learning-prev]");
+    const next = qs(root, "[data-learning-next]");
+    let page = 1;
+    function render() {
+      const tokens = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const matches = cards.filter(card => tokens.every(token => card.dataset.search.toLowerCase().includes(token)));
+      const per = Number(size.value), pages = Math.max(1, Math.ceil(matches.length / per));
+      page = Math.max(1, Math.min(page, pages));
+      const visible = new Set(matches.slice((page - 1) * per, page * per));
+      cards.forEach(card => { card.hidden = !visible.has(card); });
+      groups.forEach(group => { group.hidden = !qsa(group, "[data-learning-card]").some(card => !card.hidden); });
+      qs(root, "[data-learning-empty]").hidden = matches.length !== 0;
+      qs(root, "[data-learning-pages]").hidden = pages === 1;
+      set(root, "[data-learning-results]", matches.length ? "Showing " + ((page - 1) * per + 1) + "–" + Math.min(page * per, matches.length) + " of " + matches.length + " papers" : "0 matching papers");
+      set(root, "[data-learning-page]", "Page " + page + " of " + pages);
+      prev.disabled = page === 1; next.disabled = page === pages;
+    }
+    query.addEventListener("input", () => { page = 1; render(); });
+    size.addEventListener("change", () => { page = 1; render(); });
+    prev.addEventListener("click", () => { page--; render(); query.scrollIntoView({block:"nearest"}); });
+    next.addEventListener("click", () => { page++; render(); query.scrollIntoView({block:"nearest"}); });
+    render();
+  }
   function init() {
+    qsa(document, "[data-learning-catalog]").forEach(initCatalog);
     qsa(document, ".learning [data-share-url]").forEach(initShare);
     qsa(document, ".learning [data-video-play]").forEach(initVideo);
     qsa(document, ".learn-lesson").forEach(root => { initTabs(root); });

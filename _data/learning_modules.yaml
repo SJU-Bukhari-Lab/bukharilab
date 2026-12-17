@@ -11,3 +11,60 @@
   paper_url: https://homes.cs.washington.edu/~pedrod/papers/cacm12o.pdf
   doi_url: https://doi.org/10.1145/2347736.2347755
   video_id: "-Q8a8vJQQzY"
+  series: 1
+- id: deep-learning
+  number: "02"
+  series: 1
+  title: Deep Learning
+  author: Yann LeCun, Yoshua Bengio, and Geoffrey Hinton
+  year: 2015
+  venue: Nature
+  topic: Representation learning
+  description: Follow information from input to learned representation, prediction, error, and backpropagation.
+  url: /learning/deep-learning/
+  thumbnail: /learning/images/paper-02.jpg
+  paper_url: https://www.cs.cornell.edu/~ginsparg/3950/fa19/LeCun_Bengio_Hinton_Nature2015.pdf
+  doi_url: https://doi.org/10.1038/nature14539
+  video_id: bXlf3lPSluU
+- id: adam
+  number: "03"
+  series: 1
+  title: "Adam: A Method for Stochastic Optimization"
+  author: Diederik P. Kingma and Jimmy Ba
+  year: 2015
+  venue: ICLR (2014 preprint)
+  topic: Optimization
+  description: Explore momentum, adaptive step sizes, bias correction, and noisy gradients through real numerical updates.
+  url: /learning/adam/
+  thumbnail: /learning/images/paper-03.jpg
+  paper_url: https://arxiv.org/pdf/1412.6980
+  doi_url: https://arxiv.org/abs/1412.6980
+  video_id: tn1X6jAclaE
+- id: alexnet
+  number: "04"
+  series: 1
+  title: ImageNet Classification with Deep Convolutional Neural Networks
+  author: Alex Krizhevsky, Ilya Sutskever, and Geoffrey E. Hinton
+  year: 2012
+  venue: NeurIPS
+  topic: Computer vision · AlexNet
+  description: See how kernels, feature maps, pooling, dropout, and GPU training transformed visual recognition.
+  url: /learning/alexnet/
+  thumbnail: /learning/images/paper-04.jpg
+  paper_url: https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf
+  doi_url: https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html
+  video_id: Hk7hycT6Hbw
+- id: resnet
+  number: "05"
+  series: 1
+  title: Deep Residual Learning for Image Recognition
+  author: Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun
+  year: 2016
+  venue: CVPR (2015 preprint)
+  topic: Computer vision · ResNet
+  description: Discover how identity shortcuts reframe deep learning as learning residual changes and facilitate optimization.
+  url: /learning/resnet/
+  thumbnail: /learning/images/paper-05.jpg
+  paper_url: https://openaccess.thecvf.com/content_cvpr_2016/papers/He_Deep_Residual_Learning_CVPR_2016_paper.pdf
+  doi_url: https://www.cv-foundation.org/openaccess/content_cvpr_2016/html/He_Deep_Residual_Learning_CVPR_2016_paper.html
+  video_id: XOC-7eQ_-uI
