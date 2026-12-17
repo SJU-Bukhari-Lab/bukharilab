@@ -47,7 +47,7 @@ nav:
     {% for module in group.items %}
     <article class="learn-module-card" data-learning-card data-search="{{ module.number }} paper {{ module.number }} paper {{ module.number | plus: 0 }} {{ module.title | escape }} {{ module.author | escape }} {{ module.topic | escape }} {{ module.description | escape }}">
       <a class="learn-module-image" href="{{ module.url | relative_url }}" aria-label="Open {{ module.title | escape }}">
-        <img src="{{ module.thumbnail | relative_url }}" alt="Video thumbnail for {{ module.title | escape }}" width="900" height="506" loading="lazy">
+        {% if module.thumbnail %}<img src="{{ module.thumbnail | relative_url }}" alt="Video thumbnail for {{ module.title | escape }}" width="900" height="506" loading="lazy">{% else %}<div class="learn-paper-placeholder" aria-hidden="true"><small>Paper {{ module.number }}</small><strong>{{ module.topic }}</strong><span>Watch · Read · Try</span></div>{% endif %}
       </a>
       <div class="learn-module-copy">
         <p class="learn-eyebrow">Paper {{ module.number }} · {{ module.topic }}</p>

@@ -30,7 +30,7 @@
       <div>
         <h2>Watch the paper explained</h2>
         <p>{{ details.watch_intro }}</p>
-        <div class="learn-video"><button type="button" class="learn-video-cover" data-video-play data-video-id="{{ module.video_id }}" aria-label="Play {{ module.title | escape }}"><img src="{{ module.thumbnail | relative_url }}" alt="" width="900" height="506"><span class="learn-play-icon" aria-hidden="true">▶</span></button></div>
+        <div class="learn-video"><button type="button" class="learn-video-cover" data-video-play data-video-id="{{ module.video_id }}" aria-label="Play {{ module.title | escape }}">{% if module.thumbnail %}<img src="{{ module.thumbnail | relative_url }}" alt="" width="900" height="506">{% else %}<span class="learn-paper-placeholder learn-video-placeholder" aria-hidden="true"><small>Paper {{ module.number }}</small><strong>{{ module.topic }}</strong><span>Watch the video explanation</span></span>{% endif %}<span class="learn-play-icon" aria-hidden="true">▶</span></button></div>
         <p><a href="https://youtu.be/{{ module.video_id }}" target="_blank" rel="noopener noreferrer">Watch directly on YouTube ↗</a></p>
       </div>
       <aside class="learn-callout">

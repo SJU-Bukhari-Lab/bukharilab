@@ -324,3 +324,961 @@ resnet:
       options: ["Only when learning rate equals zero", "Only for classification labels", "When spatial resolution or channel dimensions must match the residual branch"]
       answer: 2
       feedback: "The two branches must have compatible shapes for elementwise addition."
+
+word2vec:
+  lead: How does a machine discover that cat and dog are related, without being told what either word means? Begin with text, derive prediction tasks, and see how learned vectors acquire useful geometric relationships.
+  watch_intro: Watch for the difference between a numerical word ID and a learned representation; the prediction objective is what makes the latter meaningful.
+  watch_questions:
+  - Why does a one-hot vector fail to express semantic similarity?
+  - How do CBOW and skip-gram reverse each other’s prediction tasks?
+  - Which numbers are parameters and which are calculated predictions?
+  - Why is cosine similarity useful, and when might it be misleading?
+  citation: arXiv:1301.3781 (2013). Original Word2Vec architectures; later negative sampling refinements are separate work.
+  read_steps:
+  - title: First pass
+    text: Read the introduction, the CBOW and continuous skip-gram sections, and the architecture diagram. Compare input and output roles.
+  - title: Work through the objective
+    text: Trace a context window, how examples are extracted, and the computational complexity of the proposed models. The original paper uses hierarchical softmax; later techniques are not its main contribution.
+  - title: Interpret results
+    text: Inspect semantic and syntactic analogy experiments and the efficiency comparisons. Ask which relationships fail and why a fixed word vector struggles with ambiguity.
+  takeaway: A word ID is an index, not meaning. Predicting words from context (or context from a center word) trains dense vectors; similarities and analogies are emergent statistical relationships, not explicit symbolic facts.
+  concepts:
+  - title: Vocabulary and IDs
+    text: The vocabulary assigns a distinct index to token types. One-hot vectors identify the index but provide no learned semantic geometry.
+  - title: Dense embeddings
+    text: An embedding matrix contains a trainable row for each word. The vector is learned from the prediction task.
+  - title: CBOW
+    text: Combine embeddings of surrounding words (a bag, independent of their order in this architecture) and predict the missing center word.
+  - title: Skip-gram
+    text: Use the center embedding to predict nearby words. The window defines which predictions become training examples.
+  - title: Loss and gradients
+    text: The probability of the observed target supplies a training signal; optimization updates input and output parameters.
+  - title: Cosine similarity
+    text: Normalize the dot product by the two vector lengths. Similar directions have high cosine, independent of magnitude.
+  - title: Limitations
+    text: Static vectors use one representation per word type, may encode biases, and cannot guarantee meaningful analogies or accurate factual relationships.
+  glossary:
+  - title: Embedding
+    text: Trainable dense numerical representation.
+  - title: Context window
+    text: Nearby token positions used to create training examples.
+  - title: CBOW
+    text: Continuous Bag of Words; context-to-center prediction.
+  - title: Skip-gram
+    text: Center-to-context prediction.
+  - title: One-hot
+    text: Sparse vector with a single active index.
+  - title: Cosine similarity
+    text: Dot product divided by the product of vector norms.
+  - title: Hierarchical softmax
+    text: Tree-based approximation to calculating a full vocabulary distribution.
+  labs:
+  - id: word-window
+    topic: Training data
+    title: Turn one sentence into training examples
+    description: Move the center and change the window size. Switch between CBOW and skip-gram without changing the corpus.
+    controls:
+    - id: center
+      label: Center position (0-based)
+      min: 0
+      max: 4
+      step: 1
+      value: 2
+    - id: radius
+      label: Context radius
+      min: 1
+      max: 3
+      step: 1
+      value: 1
+    - id: mode
+      label: Architecture
+      type: select
+      value: cbow
+      options:
+      - value: cbow
+        label: CBOW
+      - value: skip
+        label: Skip-gram
+    caption: Highlighted tiles are the selected center and nearby context; input and target pairs are created automatically.
+    challenge: Choose center 0 and radius 2. Why do fewer context positions exist at the sentence boundary?
+  - id: word-geometry
+    topic: Embedding geometry
+    title: Explore the direction of meaning
+    description: Move a unit query vector around a circle; calculate cosine against two illustrative unit word embeddings.
+    controls:
+    - id: angle
+      label: Query angle (degrees)
+      min: -180
+      max: 180
+      step: 1
+      value: 0
+    caption: Blue is the query; green and orange are fixed toy embeddings. Their dots and numeric cosine update together.
+    challenge: Rotate toward the dog vector, then toward car. Can a cosine be negative?
+  - id: word-train
+    topic: Learnable representations
+    title: Train a tiny Skip-gram prediction
+    description: Train the vector for “drinks” and three output vectors on one selected context target using exact full-softmax cross-entropy and gradient descent.
+    controls:
+    - id: target
+      label: Correct context word
+      type: select
+      value: milk
+      options:
+      - value: milk
+        label: milk
+      - value: water
+        label: water
+      - value: car
+        label: car
+    - id: steps
+      label: Training updates
+      min: 0
+      max: 35
+      step: 1
+      value: 0
+    - id: rate
+      label: Learning rate
+      min: 0.01
+      max: 0.5
+      step: 0.01
+      value: 0.15
+    caption: Actual softmax and gradient calculations; the single-pair training is not a full Word2Vec model.
+    challenge: Increase steps, then change the target. Notice that the center embedding itself changes, and the target probability generally rises.
+  quiz:
+  - question: What is the CBOW training target?
+    options:
+    - The center word
+    - Every word in the vocabulary
+    - The next sentence
+    answer: 0
+    feedback: The center word is predicted using the context.
+  - question: Which numbers are learned and persist after training?
+    options:
+    - Token IDs only
+    - Embedding and output weight parameters
+    - Only cosine scores
+    answer: 1
+    feedback: The embedding and output parameters update; cosine is calculated later.
+  - question: Two unit vectors have dot product zero. Their cosine similarity is…
+    options:
+    - '1'
+    - −1
+    - '0'
+    answer: 2
+    feedback: Cosine equals dot product for unit vectors.
+  - question: Why can static Word2Vec struggle with “bank”?
+    options:
+    - The word may have different meanings but one vector
+    - It cannot represent text as numbers
+    - Cosine always returns zero
+    answer: 0
+    feedback: A single static word vector does not change with the sentence.
+subword-units:
+  lead: A translation model cannot memorize every word in every language. Watch a tiny vocabulary construct reusable pieces from characters, then use the same merge rules on words it has never seen.
+  watch_intro: Focus on the unknown-word problem and the difference between learning reusable symbol sequences and learning word meanings.
+  watch_questions:
+  - Why are word-level vocabularies insufficient?
+  - How are adjacent pair counts weighted by word frequency?
+  - How does a learned merge rule apply to unseen words?
+  - What trade-off exists between vocabulary size and sequence length?
+  citation: ACL 2016, pp. 1715–1725; arXiv:1508.07909.
+  read_steps:
+  - title: First pass
+    text: Read the rare-word motivation and the three segmentation strategies.
+  - title: Reconstruct BPE
+    text: Follow the algorithm from characters with an end marker to frequent pair merges. Recalculate pair counts after each merge.
+  - title: Inspect experiments
+    text: Compare translation and rare-word results, including joint versus separate BPE. Distinguish this character-based method from later byte-level implementations.
+  takeaway: BPE discovers frequently co-occurring symbol pairs and merges them. The learned ordered rules can represent unfamiliar words using known pieces, while translation quality still depends on the neural translation model.
+  concepts:
+  - title: Unknown words
+    text: Fixed vocabularies cannot represent every possible compound, name, or inflection as a single token.
+  - title: Character units
+    text: Character representations greatly increase coverage at the cost of longer sequences; unseen characters still need handling.
+  - title: Subword units
+    text: Frequency-based pieces balance vocabulary coverage against sequence length. A piece need not be a true morpheme.
+  - title: Weighted pair counts
+    text: Every adjacent pair adds the frequency of its containing training word. Merge the most frequent pair and then recalculate.
+  - title: Ordered merge rules
+    text: At inference, apply learned rules in training order; do not learn a new vocabulary from each test sentence.
+  - title: Neural translation
+    text: The encoder and decoder operate on subword units. Generate tokens, then reconstruct the translated surface text.
+  - title: Trade-offs
+    text: More merges usually reduce symbol counts on training words at the cost of a larger set of learned symbols; test segmentation and translation quality vary.
+  glossary:
+  - title: BPE
+    text: Byte pair encoding; iterative pair merging adapted here to character symbols.
+  - title: OOV
+    text: Out of vocabulary.
+  - title: Subword
+    text: A token that may represent part of a word.
+  - title: Merge rule
+    text: Replace a specific adjacent symbol pair by a new symbol.
+  - title: End-of-word marker
+    text: Separates word boundaries during training and reconstruction.
+  - title: Segmentation
+    text: Breaking text into a sequence of model tokens.
+  - title: Joint BPE
+    text: Learning a shared set of merge rules across source and target text.
+  labs:
+  - id: bpe-merges
+    topic: Vocabulary training
+    title: Build BPE one merge at a time
+    description: Start with low, lower, new, and test. Change low’s frequency and the number of merges; inspect weighted pair counts and the ordered merge history.
+    controls:
+    - id: low
+      label: Frequency of “low”
+      min: 1
+      max: 8
+      step: 1
+      value: 4
+    - id: steps
+      label: Merges applied
+      min: 0
+      max: 12
+      step: 1
+      value: 0
+    caption: Exact pair counts for this tiny corpus, weighted by word frequency; ties use first occurrence.
+    challenge: With low frequency 4, find the initial tie between l+o and o+w. Advance twice and locate the learned low symbol.
+  - id: bpe-unseen
+    topic: Generalization
+    title: Encode an unseen word with learned pieces
+    description: Apply the merge rules from the fixed training corpus to a new word. Compare before and after token sequences.
+    controls:
+    - id: word
+      label: Word to encode
+      type: select
+      value: lowest
+      options:
+      - value: lowest
+        label: lowest (unseen)
+      - value: newest
+        label: newest (unseen)
+      - value: lower
+        label: lower (seen)
+      - value: test
+        label: test (seen)
+    - id: steps
+      label: Learned merge count
+      min: 0
+      max: 12
+      step: 1
+      value: 2
+    caption: The end marker is displayed explicitly. No new rules are learned from the test word.
+    challenge: Encode “lowest” with zero, two, and ten merges. Which symbols can you reuse?
+  - id: bpe-trade
+    topic: Token efficiency
+    title: Compare training and test segmentation
+    description: Change the learned merge count and observe current symbol count versus training and test sequence lengths.
+    controls:
+    - id: steps
+      label: Merges
+      min: 0
+      max: 12
+      step: 1
+      value: 2
+    caption: Real calculations from the fixed weighted toy corpus and four example test words.
+    challenge: Can a merge that shortens training text leave an unfamiliar test word unchanged?
+  quiz:
+  - question: What makes BPE choose a pair?
+    options:
+    - Its alphabetical order alone
+    - Its weighted frequency among adjacent symbols
+    - Its grammatical importance
+    answer: 1
+    feedback: Counts reflect adjacent occurrences and word frequencies.
+  - question: What is used to encode an unseen test word?
+    options:
+    - New merge rules learned on that word
+    - A stored translation of that exact word
+    - The previously learned ordered merge rules
+    answer: 2
+    feedback: Apply learned rules to known symbols.
+  - question: Do subwords always correspond to morphemes?
+    options:
+    - No; they are frequency-based pieces
+    - Yes, by definition
+    - Only for rare words
+    answer: 0
+    feedback: BPE is statistical, not guaranteed linguistic segmentation.
+  - question: What is one motivation for subwords?
+    options:
+    - To avoid representing numbers
+    - To balance coverage and sequence length
+    - To remove the need to train the translator
+    answer: 1
+    feedback: Subwords offer reusable units without a vocabulary for every word.
+seq2seq:
+  lead: How can one neural network read an entire sentence and another produce a sentence of a different length? Follow recurrent memory, the encoder–decoder interface, and a search through possible translations.
+  watch_intro: Watch for the distinction between the fixed-dimensional encoder representation and the autoregressive decoder’s changing state.
+  watch_questions:
+  - How is a variable-length source represented by a fixed-dimensional state?
+  - What do the input, forget and output gates control?
+  - Why did reversing the source sequence help optimization?
+  - Why is greedy decoding not always the best complete sequence?
+  citation: Advances in Neural Information Processing Systems 27 (2014); arXiv:1409.3215.
+  read_steps:
+  - title: First pass
+    text: Read the model formulation and Figure 1. Track source tokens through the multilayer LSTM encoder and target tokens through the decoder.
+  - title: Trace training and inference
+    text: Compare the probability of the target sequence, conditioning on known previous target tokens during training, and the decoder’s inference on its own outputs. Examine the source reversal rationale.
+  - title: Review evidence
+    text: Read the English–French WMT experiment and BLEU comparison. Note that the original paper reports success on long sentences; the fixed-vector bottleneck is a motivation for later research, not proof of failure on all long sentences.
+  takeaway: The encoder learns a representation of the source sequence; the decoder generates a target distribution one token at a time. The original model uses LSTMs and a fixed-dimensional representation without the later dynamic source attention.
+  concepts:
+  - title: Ordered sequence
+    text: Each token has a position, and recurrent computations follow that order.
+  - title: LSTM cell state
+    text: A learned forget gate retains prior information, an input gate controls new content, and an output gate controls the hidden output.
+  - title: Encoder
+    text: The recurrent encoder reads the source and produces a fixed-dimensional state.
+  - title: Decoder
+    text: The decoder conditions on the encoded representation and previous target tokens to predict a distribution for the next token.
+  - title: Training versus inference
+    text: Training uses observed target prefixes for conditional likelihood. At inference the model generates its own prefixes.
+  - title: Source reversal
+    text: Reversing only the source reduces some short-term alignments, making early target predictions closer to corresponding source tokens in the recurrent computation.
+  - title: Beam search
+    text: Keep a limited number of promising prefixes by cumulative log probability. Greedy choice of a local maximum can miss a better complete sequence.
+  glossary:
+  - title: LSTM
+    text: Long short-term memory; recurrent architecture with gated cell state.
+  - title: Hidden state
+    text: Output representation passed along a recurrent sequence.
+  - title: Cell state
+    text: Internal memory accumulated using gates.
+  - title: Encoder
+    text: Network translating an input into a numerical representation.
+  - title: Decoder
+    text: Model generating target tokens conditioned on a representation.
+  - title: Autoregression
+    text: Predict each token conditioned on previous tokens.
+  - title: Beam width
+    text: Number of competing sequence prefixes retained.
+  - title: BLEU
+    text: Corpus-level translation metric based on reference n-gram overlap and brevity penalty.
+  labs:
+  - id: seq-memory
+    topic: Gated memory
+    title: Explore a simplified LSTM cell
+    description: Adjust fixed input, forget and output gates. The candidate sequence is [1, 0, 0, 0.6, 0, 0, 0, 0]. Actual LSTMs learn these gate values per timestep.
+    controls:
+    - id: forget
+      label: Forget gate f
+      min: 0
+      max: 1
+      step: 0.05
+      value: 0.8
+    - id: input
+      label: Input gate i
+      min: 0
+      max: 1
+      step: 0.05
+      value: 0.8
+    - id: output
+      label: Output gate o
+      min: 0
+      max: 1
+      step: 0.05
+      value: 1
+    - id: steps
+      label: Timesteps
+      min: 1
+      max: 8
+      step: 1
+      value: 8
+    caption: Cell and hidden state are computed using fixed-gate scalar equations, not a full trained LSTM.
+    challenge: Set forget to 1 versus 0.2, then change output. Does changing output change the stored cell state?
+  - id: seq-reverse
+    topic: Source order
+    title: Trace recurrent alignment distances
+    description: Compare a short toy source and target sequence with illustrative one-to-one positional alignment. Reverse only the source.
+    controls:
+    - id: length
+      label: Aligned tokens
+      min: 2
+      max: 4
+      step: 1
+      value: 4
+    - id: reverse
+      label: Reverse source
+      type: select
+      value: 'no'
+      options:
+      - value: 'no'
+        label: Original order
+      - value: 'yes'
+        label: Reversed order
+    caption: Lines show corresponding source and target positions; separation counts recurrent transitions in the concatenated order.
+    challenge: Compare the first aligned gap and the mean. Which dependencies become shorter and which longer?
+  - id: seq-beam
+    topic: Autoregressive decoding
+    title: Greedy versus beam search
+    description: Choose a branching probability distribution for two-step sequences. All probabilities are conditional and multiply along each path.
+    controls:
+    - id: first
+      label: Probability of A at step 1
+      min: 0.1
+      max: 0.9
+      step: 0.05
+      value: 0.6
+    - id: a
+      label: P(X | A)
+      min: 0.1
+      max: 0.9
+      step: 0.05
+      value: 0.5
+    - id: b
+      label: P(X | B)
+      min: 0.1
+      max: 0.9
+      step: 0.05
+      value: 0.9
+    - id: beam
+      label: Beam width
+      min: 1
+      max: 2
+      step: 1
+      value: 1
+    caption: The green path is the best path among the prefixes retained by the chosen beam width.
+    challenge: Default settings favor A locally, but B→X can have greater joint probability. Change width from 1 to 2.
+  quiz:
+  - question: What does the original encoder pass to the decoder?
+    options:
+    - A fixed-dimensional representation from the LSTM
+    - All raw input text as a database lookup
+    - A full Transformer attention matrix
+    answer: 0
+    feedback: The original architecture uses a fixed-dimensional representation.
+  - question: What controls retained cell memory?
+    options:
+    - Output vocabulary size
+    - Forget gate
+    - BLEU score
+    answer: 1
+    feedback: The forget gate scales the previous cell state.
+  - question: Which sequence is reversed in the original paper?
+    options:
+    - Target only
+    - Source and target
+    - Source only
+    answer: 2
+    feedback: The target word order remains unchanged.
+  - question: 'Which complete path is more probable: 0.6×0.4 or 0.4×0.9?'
+    options:
+    - 0.6×0.4
+    - 0.4×0.9
+    - They are equal
+    answer: 1
+    feedback: 0.36 exceeds 0.24; a less likely first token can lead to a better sequence.
+bahdanau-attention:
+  lead: Rather than compress the entire source sentence into one vector, let the decoder revisit different source representations at every generation step. Calculate how a learned alignment becomes a weighted context.
+  watch_intro: Watch how the translation of “the red car” can focus on the source in a different order when generating “la voiture rouge.”
+  watch_questions:
+  - Why does a fixed source vector create a potential bottleneck?
+  - What does a bidirectional encoder annotation contain?
+  - How are alignment scores normalized?
+  - How do attention weights differ from learned network parameters?
+  citation: ICLR 2015; arXiv:1409.0473 (2014).
+  read_steps:
+  - title: First pass
+    text: Trace the architecture and equations in the section describing alignment and translation. Identify source annotations and the previous decoder state.
+  - title: Recalculate
+    text: Write the additive alignment score eᵢⱼ = a(sᵢ₋₁,hⱼ), normalize across source positions and calculate the weighted context cᵢ.
+  - title: Inspect evidence
+    text: Read the length-based translation experiments and learned visual alignments. Separate a soft alignment visualization from proof of causal explanation.
+  takeaway: Bahdanau attention calculates a new source-context vector for every decoder timestep. The alignment network, encoder, and decoder learn jointly from translation errors; the weights are input-dependent activations.
+  concepts:
+  - title: Bidirectional annotations
+    text: Concatenate forward and backward encoder states at each source position to include left and right source context.
+  - title: Alignment score
+    text: A learned additive network combines the previous decoder state and each source annotation to compute a scalar compatibility score.
+  - title: Softmax
+    text: Normalize scores over all source positions for one target step, producing nonnegative weights summing to one.
+  - title: Context vector
+    text: A weighted sum of source annotations. The context may emphasize different source tokens at each decoding step.
+  - title: Joint training
+    text: Gradients from the translation loss update alignment, encoder, and decoder parameters; manual word alignments are not required.
+  - title: Dynamic alignment
+    text: The target language can generate words in a different order from the source; learned attention can accommodate soft reorderings.
+  - title: Limits
+    text: The original model still uses recurrence. Attention distributions are informative but do not prove that a token caused an output.
+  glossary:
+  - title: Annotation
+    text: Encoder state associated with an input position.
+  - title: Alignment
+    text: Learned connection between source and target positions.
+  - title: Additive attention
+    text: Learned nonlinear compatibility function combining two representations.
+  - title: Softmax
+    text: Exponentiate and normalize scores over alternatives.
+  - title: Context vector
+    text: Weighted combination of source annotations.
+  - title: Decoder state
+    text: Representation of the generated target prefix.
+  - title: Bidirectional RNN
+    text: Recurrent encoder processing the source in forward and reverse directions.
+  labs:
+  - id: align-weights
+    topic: Attention arithmetic
+    title: Compute a context vector by hand
+    description: Edit three alignment scores for annotations h₁=(1,0), h₂=(0,1), h₃=(1,1). Softmax yields the coefficients for the actual weighted sum.
+    controls:
+    - id: s1
+      label: Score for “the”
+      min: -4
+      max: 4
+      step: 0.1
+      value: 2
+    - id: s2
+      label: Score for “red”
+      min: -4
+      max: 4
+      step: 0.1
+      value: 1
+    - id: s3
+      label: Score for “car”
+      min: -4
+      max: 4
+      step: 0.1
+      value: 0
+    caption: Bars and weighted vector contributions are calculated in your browser.
+    challenge: Set all scores to zero, then make car’s score much higher. What happens to context c?
+  - id: align-additive
+    topic: Learned alignment
+    title: From decoder state to scores
+    description: Change a toy decoder state and one displayed scalar weight in a small tanh alignment network. The same source annotations can receive different scores.
+    controls:
+    - id: s
+      label: Decoder state coordinate s₁
+      min: 0
+      max: 1
+      step: 0.05
+      value: 0.5
+    - id: w
+      label: Decoder transform weight w
+      min: -2
+      max: 2
+      step: 0.1
+      value: 1
+    caption: Numerical additive scoring with a fixed illustrative network; only the controls change.
+    challenge: Adjust s₁ with w fixed. Then adjust w; distinguish an input state from a trainable parameter.
+  - id: align-map
+    topic: Soft alignment
+    title: Watch a translation reorder words
+    description: Use a toy score matrix for the red car → la voiture rouge. Select a decoder step and change score sharpness.
+    controls:
+    - id: step
+      label: Target position (0-based)
+      min: 0
+      max: 2
+      step: 1
+      value: 1
+    - id: sharp
+      label: Score scale
+      min: 0
+      max: 3
+      step: 0.1
+      value: 1
+    caption: Each row of the heatmap is a separate softmax over source positions. The darker cells have greater attention weight.
+    challenge: Select voiture and rouge. Lower score scale to zero and compare the result.
+  quiz:
+  - question: What is the sum of attention weights for one decoder step?
+    options:
+    - Depends on embedding dimension
+    - '1'
+    - '0'
+    answer: 1
+    feedback: Softmax normalizes across source positions.
+  - question: What does additive attention combine to score an annotation?
+    options:
+    - Decoder state and source annotation
+    - Two fixed vocabulary IDs only
+    - The next gold target at inference
+    answer: 0
+    feedback: The learned score combines the decoder state and the source annotation.
+  - question: If one weight is close to 1, the context is close to…
+    options:
+    - The previous target word ID
+    - The average of all source vectors regardless of weights
+    - That particular source annotation
+    answer: 2
+    feedback: The other annotation contributions become small.
+  - question: Did the original Bahdanau architecture remove recurrence?
+    options:
+    - No, it uses recurrent encoder and decoder
+    - Yes, it is a decoder-only Transformer
+    - Yes, it never uses hidden states
+    answer: 0
+    feedback: The Transformer later removes recurrence for the core sequence architecture.
+transformer:
+  lead: Follow a token as it becomes an embedding, generates a query, compares with keys, collects values, and builds a contextual representation. Then connect that numerical operation to the full encoder–decoder Transformer.
+  watch_intro: Watch for the separate roles of queries, keys, and values and the difference between attention calculated for one input and the weights learned across training.
+  watch_questions:
+  - Where do query, key and value vectors come from?
+  - Why divide dot products by the square root of key dimension?
+  - How does masked self-attention differ from cross-attention?
+  - What can be parallelized during training, and what still happens sequentially during generation?
+  citation: Advances in Neural Information Processing Systems 30 (2017); arXiv:1706.03762.
+  read_steps:
+  - title: Study the architecture
+    text: Draw the original encoder and decoder. Mark self-attention, masked self-attention, cross-attention, feed-forward networks, residual connections and layer normalization.
+  - title: Recalculate attention
+    text: Read the scaled dot-product and multi-head equations. Trace shapes, row-wise softmax, masks, and concatenation followed by output projection.
+  - title: Compare results and trade-offs
+    text: Read positional encoding, training, and translation results. Standard full attention has quadratic score-matrix size in sequence length; training parallelism does not imply parallel autoregressive decoding.
+  takeaway: The Transformer learns Q, K, and V projections and combines token information using attention; its contextual representations vary by input. Position encoding supplies order, repeated encoder and decoder blocks transform representations, and causal masks prevent future target leakage.
+  concepts:
+  - title: Learned projections
+    text: Each token embedding generates Q, K, and V using different learned linear projections. These calculated vectors are not the projection weights.
+  - title: Scaled dot-product attention
+    text: Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V. Divide by √dₖ before row-wise softmax to moderate dot-product magnitude.
+  - title: Multi-head attention
+    text: Different projections calculate multiple attention heads. Concatenate their outputs and project back into model dimension.
+  - title: Position encoding
+    text: The 2017 paper uses fixed sinusoidal encoding in its main model, added to embeddings. Different frequencies distinguish token positions.
+  - title: Three attention operations
+    text: Encoder self-attention uses source representations; decoder masked self-attention uses available target positions; cross-attention uses decoder queries and encoder keys/values.
+  - title: Residuals and normalization
+    text: The original architecture adds sublayer input to its output and then layer-normalizes. Position-wise feed-forward networks act on each token.
+  - title: Training and inference
+    text: Shift target tokens for training; use causal masking and predict each next token. During inference, generate one token at a time.
+  - title: Scale and limitations
+    text: Original base model uses six blocks in each stack, eight heads, d_model=512 and d_k=64. Full attention score matrices scale quadratically with token count.
+  glossary:
+  - title: Q / K / V
+    text: Query, key and value projections.
+  - title: Self-attention
+    text: Queries, keys and values come from the same sequence.
+  - title: Cross-attention
+    text: Queries come from one sequence and keys/values from another.
+  - title: Causal mask
+    text: Prevents attention to future token positions.
+  - title: Attention head
+    text: One projected attention computation.
+  - title: Positional encoding
+    text: Vector conveying information about token position.
+  - title: Feed-forward network
+    text: Nonlinear transformation applied independently at each sequence position.
+  - title: Residual connection
+    text: Addition of the input to a sublayer output.
+  - title: Layer normalization
+    text: Normalize features within a representation.
+  labs:
+  - id: transformer-dot
+    topic: Scaled dot-product attention
+    title: Calculate Q, K and V attention manually
+    description: Edit one query vector. Three fixed keys and values generate exact normalized scores and a weighted output.
+    controls:
+    - id: q1
+      label: Query dimension 1
+      min: -3
+      max: 3
+      step: 0.1
+      value: 1
+    - id: q2
+      label: Query dimension 2
+      min: -3
+      max: 3
+      step: 0.1
+      value: 0
+    - id: scale
+      label: Divide by √dₖ
+      type: select
+      value: 'yes'
+      options:
+      - value: 'yes'
+        label: Scaled
+      - value: 'no'
+        label: Unscaled
+    caption: Toy 2D Q/K/V vectors. Every row shows the score and weight that multiplies its value.
+    challenge: At Q=(1,0), compare scaled and unscaled weights. Set both query coordinates to zero.
+  - id: transformer-mask
+    topic: Causal masking
+    title: Build the attention matrix
+    description: Compute a four-token attention matrix from fixed illustrative two-dimensional queries and keys. Compare encoder-style full visibility with decoder-style causal visibility.
+    controls:
+    - id: mask
+      label: Attention visibility
+      type: select
+      value: causal
+      options:
+      - value: causal
+        label: Causal decoder
+      - value: full
+        label: Full encoder
+    - id: row
+      label: Query position (0-based)
+      min: 0
+      max: 3
+      step: 1
+      value: 1
+    caption: Each row sums to one; future positions have zero attention in causal mode.
+    challenge: Select the first query and toggle full/causal. How many keys are available to it?
+  - id: transformer-heads
+    topic: Parallel heads
+    title: Combine different attention patterns
+    description: Two toy heads have separate logit patterns and value vectors. Change the strength of each head and examine its distinct output and final projection.
+    controls:
+    - id: a
+      label: Head 1 score strength
+      min: -3
+      max: 3
+      step: 0.1
+      value: 2
+    - id: b
+      label: Head 2 score strength
+      min: -3
+      max: 3
+      step: 0.1
+      value: 2
+    caption: Actual independent softmax, weighted sums, concatenation and simple fixed output projection.
+    challenge: Set opposite strengths, then zero either head’s score strength. How does the final vector change?
+  - id: transformer-position
+    topic: Sequence position
+    title: Explore sinusoidal position encodings
+    description: Change token position and a toy encoding dimension. Inspect sine and cosine functions at the frequencies used in the original equation.
+    controls:
+    - id: pos
+      label: Token position
+      min: 0
+      max: 9
+      step: 1
+      value: 3
+    - id: dim
+      label: Encoding dimension
+      min: 4
+      max: 8
+      step: 4
+      value: 4
+    caption: Position vectors from the original sinusoidal formula with a tiny d_model for clarity.
+    challenge: Move one position and compare the first and later sine coordinates. Which varies faster?
+  quiz:
+  - question: What determines the normalized attention weights?
+    options:
+    - Dot products of queries and keys
+    - Value vectors alone
+    - The final vocabulary projection alone
+    answer: 0
+    feedback: The values are combined using weights computed from Q and K.
+  - question: What is the attention scaling divisor?
+    options:
+    - √(sequence length)
+    - √(key dimension)
+    - Number of encoder blocks
+    answer: 1
+    feedback: The dimension of each key determines the scale.
+  - question: In encoder–decoder cross-attention, keys and values come from…
+    options:
+    - Only the target token logits
+    - Positional encoding alone
+    - Encoder outputs
+    answer: 2
+    feedback: Queries come from the decoder; keys and values come from the encoder.
+  - question: What does causal masking prevent?
+    options:
+    - Updates to embeddings during training
+    - Attention to future target positions
+    - All attention to previous tokens
+    answer: 1
+    feedback: Future target positions must not leak into next-token prediction.
+  - question: Does parallel training mean autoregressive inference is fully parallel?
+    options:
+    - No, each generated token depends on its prefix
+    - Yes, all future tokens are known
+    - Only if position encodings are removed
+    answer: 0
+    feedback: Autoregressive generation generally requires sequential decoding.
+bert:
+  lead: The same word can mean different things in different sentences. Explore how bidirectional context, self-supervised prediction, and adaptation to downstream tasks make BERT a general-purpose language encoder.
+  watch_intro: Contrast static word embeddings with context-dependent representations, then separate pre-training from task-specific fine-tuning.
+  watch_questions:
+  - How can the two occurrences of “bank” have different contextual representations?
+  - Which token positions supply the masked-language-modeling loss?
+  - What is the purpose of the original next-sentence prediction objective?
+  - How does fine-tuning differ from using a fixed feature extractor?
+  citation: NAACL-HLT 2019, pp. 4171–4186; arXiv:1810.04805 (2018).
+  read_steps:
+  - title: First pass
+    text: Read the input representation and model architecture. Follow WordPiece tokens, [CLS], [SEP], token embeddings, learned positional embeddings, and segment embeddings.
+  - title: Reconstruct objectives
+    text: Trace masked language modeling and the original Next Sentence Prediction. Of selected token positions, 80% are masked, 10% random, and 10% unchanged in expectation; the loss predicts the original tokens.
+  - title: Fine-tuning and evaluation
+    text: Study the task-specific output heads, GLUE and SQuAD results, and ablations. BERT is an encoder model for contextual representations, not an original causal text generator.
+  takeaway: Pre-training on automatically constructed tasks builds representations from unlabeled text. Original BERT uses bidirectional encoder attention, masked-token prediction, and next-sentence prediction. Fine-tuning adapts the pretrained parameters using a task-specific objective.
+  concepts:
+  - title: WordPiece and input encoding
+    text: Tokens are represented using token, learned position, and segment embeddings. [CLS] and [SEP] provide special structure.
+  - title: Bidirectional context
+    text: An encoder can attend to accessible source tokens on both sides of a selected position; contextual outputs change with the sentence.
+  - title: Masked language modeling
+    text: Select roughly 15% of WordPiece positions for prediction. Among those, replace 80% with [MASK], 10% with random tokens, and leave 10% unchanged.
+  - title: Next Sentence Prediction
+    text: The original auxiliary task classifies whether segment B actually follows segment A in the corpus (not simply whether the two are semantically related).
+  - title: Task adaptation
+    text: A classification head can use [CLS]; span extraction predicts start/end token positions. Original fine-tuning usually updates both the encoder and head.
+  - title: BERT Base and Large
+    text: Base has 12 layers, 768 hidden dimensions, 12 heads and about 110M parameters; Large has 24 layers, 1024 dimensions, 16 heads and about 340M.
+  - title: Limitations
+    text: Contextual vectors are task-useful but do not guarantee factual understanding, and original BERT is not trained as an autoregressive generator.
+  glossary:
+  - title: WordPiece
+    text: Subword tokenizer used in BERT.
+  - title: Contextual embedding
+    text: An input-dependent vector calculated from surrounding representations.
+  - title: MLM
+    text: Masked language modeling.
+  - title: NSP
+    text: Next Sentence Prediction, an original auxiliary training objective.
+  - title: '[CLS]'
+    text: Special initial token whose output is used for sequence-level tasks.
+  - title: '[SEP]'
+    text: Special separator token.
+  - title: Pre-training
+    text: Learn general representations from large-scale objectives.
+  - title: Fine-tuning
+    text: Adapt model parameters to a particular task.
+  - title: Task head
+    text: Output layer mapping model representations to task predictions.
+  labs:
+  - id: bert-context
+    topic: Context dependence
+    title: One word, two meanings
+    description: Toggle the context around “bank” and compare causal versus bidirectional visibility using a tiny uniform-weight contextualization example.
+    controls:
+    - id: context
+      label: Sentence setting
+      type: select
+      value: finance
+      options:
+      - value: finance
+        label: deposited money bank account
+      - value: river
+        label: sat beside bank river
+    - id: mode
+      label: Visible context
+      type: select
+      value: bidir
+      options:
+      - value: bidir
+        label: Bidirectional
+      - value: causal
+        label: Left and current
+    caption: Fixed bank embedding and context-dependent toy coordinates; not a trained BERT model.
+    challenge: Switch sentences. The bank input vector stays the same, but the contextual result changes. Why?
+  - id: bert-corruption
+    topic: Self-supervised learning
+    title: See the original masking proportions
+    description: Change the sequence size and selection percentage. BERT’s original selection rate is about 15%; other settings show hypothetical rates.
+    controls:
+    - id: total
+      label: Token positions
+      min: 20
+      max: 200
+      step: 10
+      value: 100
+    - id: rate
+      label: Selected for prediction (%)
+      min: 5
+      max: 60
+      step: 5
+      value: 15
+    caption: Rounded example counts; the 80/10/10 percentages are conditional on selection, not the entire sequence.
+    challenge: Set 100 tokens and 15%. Why does [MASK] affect about 12 tokens, not 80?
+  - id: bert-mlm
+    topic: Prediction loss
+    title: Fill a masked token by computing loss
+    description: Adjust vocabulary logits, choose the original correct token, and observe softmax and cross-entropy.
+    controls:
+    - id: milk
+      label: Milk logit
+      min: -3
+      max: 5
+      step: 0.1
+      value: 2
+    - id: water
+      label: Water logit
+      min: -3
+      max: 5
+      step: 0.1
+      value: 1
+    - id: chair
+      label: Chair logit
+      min: -3
+      max: 5
+      step: 0.1
+      value: 0
+    - id: target
+      label: Original token
+      type: select
+      value: milk
+      options:
+      - value: milk
+        label: milk
+      - value: water
+        label: water
+      - value: chair
+        label: chair
+    caption: Exact toy softmax and loss over three vocabulary alternatives; no trained BERT is downloaded.
+    challenge: Increase the correct logit, then select another original target. How does the loss change?
+  - id: bert-head
+    topic: Transfer learning
+    title: Train a task head on frozen toy features
+    description: Train a logistic classification head on four example contextual feature vectors. This isolates the new output layer from full-model fine-tuning.
+    controls:
+    - id: steps
+      label: Gradient updates
+      min: 0
+      max: 40
+      step: 1
+      value: 0
+    - id: rate
+      label: Learning rate
+      min: 0.02
+      max: 0.8
+      step: 0.02
+      value: 0.3
+    - id: sample
+      label: Feature example (0-based)
+      min: 0
+      max: 3
+      step: 1
+      value: 0
+    caption: Actual gradient descent on a small classifier; the encoder features are frozen for clarity.
+    challenge: Train for 30 steps and compare positive and negative examples. Real BERT fine-tuning also updates encoder parameters.
+  quiz:
+  - question: Why can bank have different contextual representations?
+    options:
+    - Its token ID always changes
+    - The encoder processes different surrounding tokens
+    - BERT stores a separate manually defined dictionary meaning
+    answer: 1
+    feedback: The embedding may initially be identical but contextual activations depend on the input.
+  - question: What proportion of all input positions is expected to become [MASK] under original BERT masking?
+    options:
+    - About 12%
+    - 80%
+    - 100%
+    answer: 0
+    feedback: 15% selected × 80% masked = about 12%.
+  - question: Does the MLM loss include selected tokens that are unchanged?
+    options:
+    - No, only [MASK] positions
+    - Only if they are the first token
+    - Yes; all selected positions predict the original token
+    answer: 2
+    feedback: The selection mask, not visible [MASK] alone, defines the prediction positions.
+  - question: What does original NSP predict?
+    options:
+    - Whether B is the actual next segment in the corpus
+    - The next subword token
+    - Whether two topics are always semantically similar
+    answer: 0
+    feedback: The pretraining dataset uses actual and random sentence continuations.
+  - question: What typically changes during original BERT fine-tuning?
+    options:
+    - None of the parameters
+    - The encoder and task-specific head
+    - Only the raw token IDs
+    answer: 1
+    feedback: Pretrained encoder parameters and the new head are jointly adapted.
