@@ -79,6 +79,7 @@
   topic: Word2Vec · Word embeddings
   description: Learn how context prediction turns words into numerical vectors and how semantic similarity becomes geometry.
   url: /learning/word2vec/
+  thumbnail: /learning/images/paper-06.jpg
   paper_url: https://arxiv.org/pdf/1301.3781
   doi_url: https://arxiv.org/abs/1301.3781
   video_id: bVbFSbY5VIc
@@ -92,6 +93,7 @@
   topic: BPE · Tokenization
   description: Build a subword vocabulary by repeatedly merging frequent symbols, and use it to represent unfamiliar words.
   url: /learning/subword-units/
+  thumbnail: /learning/images/paper-07.jpg
   paper_url: https://arxiv.org/pdf/1508.07909
   doi_url: https://arxiv.org/abs/1508.07909
   video_id: a_bsLlQAmJk
@@ -105,6 +107,7 @@
   topic: LSTM · Sequence learning
   description: Explore encoder–decoder memory, source reversal, and beam search with a numerical translation example.
   url: /learning/seq2seq/
+  thumbnail: /learning/images/paper-08.jpg
   paper_url: https://arxiv.org/pdf/1409.3215
   doi_url: https://arxiv.org/abs/1409.3215
   video_id: AhFGE1AbqOM
@@ -118,6 +121,7 @@
   topic: Additive attention · Soft alignment
   description: Follow a decoder that learns where to look, calculate attention weights, and build a different context vector at each step.
   url: /learning/bahdanau-attention/
+  thumbnail: /learning/images/paper-09.jpg
   paper_url: https://arxiv.org/pdf/1409.0473
   doi_url: https://arxiv.org/abs/1409.0473
   video_id: zXWegxDoyRY
@@ -131,6 +135,7 @@
   topic: Transformer · Self-attention
   description: Calculate scaled dot-product attention, explore causal masking, parallel heads, and position encodings.
   url: /learning/transformer/
+  thumbnail: /learning/images/paper-10.jpg
   paper_url: https://arxiv.org/pdf/1706.03762
   doi_url: https://arxiv.org/abs/1706.03762
   video_id: q3SFFsFI4SI
@@ -144,6 +149,7 @@
   topic: BERT · Contextual representations
   description: See how bidirectional context, masked-token prediction, and task-specific adaptation support language understanding.
   url: /learning/bert/
+  thumbnail: /learning/images/paper-11.jpg
   paper_url: https://arxiv.org/pdf/1810.04805
   doi_url: https://arxiv.org/abs/1810.04805
   video_id: 4MWLODWvDxI
