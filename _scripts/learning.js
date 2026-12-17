@@ -46,7 +46,10 @@
     const encoded = encodeURIComponent(url);
     qs(root, '[data-share-network="linkedin"]').href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encoded;
     qs(root, '[data-share-network="x"]').href = "https://twitter.com/intent/tweet?url=" + encoded + "&text=" + encodeURIComponent(title);
-    qs(root, '[data-share-network="email"]').href = "mailto:?subject=" + encodeURIComponent(title) + "&body=" + encoded;
+    qs(root, '[data-share-network="email"]').addEventListener("click", () => {
+      open(false);
+      location.href = "mailto:?subject=" + encodeURIComponent(title) + "&body=" + encoded;
+    });
     function open(show) { menu.hidden = !show; toggle.setAttribute("aria-expanded", String(show)); }
     toggle.addEventListener("click", () => open(menu.hidden));
     document.addEventListener("click", e => { if (!root.contains(e.target)) open(false); });
