@@ -20,6 +20,15 @@
   border-bottom: 1px solid var(--bl-line);
 }
 
+/* Keep the portrait compact and centered once the bio stacks. */
+@media (max-width:960px) {
+  .page-about .about-profile__media {
+    width: 100%;
+    max-width: 240px;
+    margin-inline: auto;
+  }
+}
+
 .technology-expertise-section {
   width: 100%;
 }
