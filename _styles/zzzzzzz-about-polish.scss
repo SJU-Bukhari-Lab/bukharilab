@@ -20,6 +20,11 @@
   border-bottom: 1px solid var(--bl-line);
 }
 
+/* The production build adds width/height attributes; keep the natural ratio. */
+.page-about .about-profile__media img {
+  height: auto !important;
+}
+
 /* Keep the portrait compact and centered once the bio stacks. */
 @media (max-width:960px) {
   .page-about .about-profile__media {
